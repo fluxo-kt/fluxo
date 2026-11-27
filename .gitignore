@@ -24,3 +24,11 @@ Thumbs.db
 ### Other ###
 *.log
 _/
+
+# >>> Never project content (a shared tool only adds lines here; editing them is fine)
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+**/.claude/settings.local.json
+# <<< Never project content
