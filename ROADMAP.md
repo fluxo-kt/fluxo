@@ -8,6 +8,7 @@
   (`dev.detekt`, alpha), which rejects 1.x keys in `detekt.yml` (`output-reports`, `style>UnusedPrivateMember`), so the
   config must be migrated and the catalog `detekt` 1.x pin re-checked. Plan: migrate the config, one reformat commit,
   fix real findings, baseline the rest with reasons.
+* [ ] **Make the Kotlin pre-release lane green on Kotlin 2.5.** It fails for two reasons. (1) Kotlin 2.5.0-RC2 reports "This 'var' property is never written to" (an error under `allWarningsAsErrors`) on vars that are written: `FluxoStore.kt` `subscriptionCount` (written by `+=` through the `StateFlow<Int>.plus` operator in `Util.kt`, no `plusAssign` exists) and `resent`, and `ChannelBasedIntentStrategy.kt` `wasResent` (both written inside `try` within a lambda). Find or file the KT issue and retest on the next pre-release; never rewrite correct code or suppress the diagnostic to pass an RC. (2) `tsApiCheck` fails "Input file does not exist" because fluxo-bcv-js 1.3.0 reads `.d.ts` from the link task, which KGP 2.5 no longer writes; fluxo-bcv-js `dev` fixes it, so bump fluxo to the first release that carries that fix.
 * [ ] **Bring every CI lane under 5 minutes** (not a current priority while local builds stay fast). The Build OS jobs,
   the Kotlin pre-release lane and above all the benchmark job are far over it, so they give no feedback during
   ordinary work. First read where the time goes (each Build run publishes a Gradle build scan), then shard or cut what
