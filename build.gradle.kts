@@ -42,9 +42,8 @@ plugins {
 
 val isRelease by isRelease()
 
-// JitPack (jitpack.yml) builds a commit on request and serves what lands in ~/.m2 as
-// com.github.fluxo-kt.fluxo:<module>:<commit>. Gradle module metadata links every platform variant by group and
-// version, so a JitPack build must publish under exactly those coordinates, not the Maven Central ones.
+// JitPack (jitpack.yml) builds a commit on request; fluxo-kmp-conf publishes such a build under the coordinates
+// JitPack serves (JITPACK/GROUP/ARTIFACT/VERSION), so only the Dokka switch below reads the flag.
 val jitpack = providers.environmentVariable("JITPACK").orNull == "true"
 
 // Setup project defaults.
@@ -73,11 +72,7 @@ fkcSetupRaw {
     projectName = "Fluxo"
     description = "Kotlin Multiplatform MVI / MVVM+ framework"
     githubProject = "fluxo-kt/fluxo"
-    fun env(name: String) = providers.environmentVariable(name).get()
-    group = if (jitpack) "${env("GROUP")}.${env("ARTIFACT")}" else "io.github.fluxo-kt"
-    // JitPack passes a commit-derived VERSION even for a `<branch>-SNAPSHOT` request (built as `dev-<commit>-1`, then
-    // served rewritten to `dev-SNAPSHOT`), so the harness's SNAPSHOT-version rewrite never applies here.
-    if (jitpack) version = env("VERSION")
+    group = "io.github.fluxo-kt"
 
     // Publish all library modules to Maven Central (Central Portal) via vanniktech.
     // POM name/URL/SCM derive from projectName/githubProject/group above; license
@@ -289,26 +284,6 @@ tasks.named("check") {
     dependsOn(checkForbiddenFlags)
 }
 
-// Sigstore keyless signing relies on the GitHub Actions OIDC token issuer
-// (`id-token: write`), only granted to `release.yml` on `v*` tags. On any other
-// invocation (PR/snapshot/local) `sigstoreSign*Publication` fails with "Failed to
-// obtain signing certificate" because no OIDC issuer is reachable. The plugin
-// auto-attaches a task per MavenPublication, so disable them up-front when the
-// release-publish task isn't even in the start parameters — self-aware, no env
-// discipline needed (mirrors the pattern in `settings.gradle.kts`).
-val isReleasePublish = gradle.startParameter.taskNames.any { taskName ->
-    taskName.contains("publishAndReleaseToMavenCentral", ignoreCase = true)
-}
-if (!isReleasePublish) {
-    subprojects {
-        pluginManager.withPlugin("dev.sigstore.sign") {
-            tasks.matching { it.name.startsWith("sigstoreSign") }.configureEach {
-                enabled = false
-            }
-        }
-    }
-}
-
 // Read here, not inside allprojects {}: the catalog accessor is a root-script member.
 val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.version}" }
 
@@ -370,73 +345,5 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin> {
         resolution("js-yaml", "4.3.2")
         resolution("diff", "8.0.4")
         resolution("serialize-javascript", "7.1.2")
-    }
-}
-
-// Dependency verification for toolchain archives of OTHER hosts.
-// Kotlin/Native, Node.js and Binaryen are downloaded as host-specific archives, so a regen of
-// `gradle/verification-metadata.xml` on one OS records only that host's archives, and strict
-// verification then fails on every other OS (CI runs macOS, Ubuntu and Windows). Resolving the
-// other hosts' archives through Gradle while `--write-verification-metadata` runs records their real
-// checksums, which replaces hand-pinning hashes from upstream SHASUMS files on every toolchain bump.
-// Run it in the same invocation as the metadata write; `./updateBaselines` does.
-tasks.register("resolveCrossHostToolchains") {
-    description = "Resolves every host's Kotlin/Native, Node.js and Binaryen archive so verification metadata covers all hosts."
-    group = "verification"
-    notCompatibleWithConfigurationCache("resolves detached configurations through temporary repositories")
-    val kotlinVersion = org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion(logger)
-    doLast {
-        // The env specs live on whichever projects apply the JS/Wasm targets, not necessarily the root.
-        val nodeVersions = allprojects.flatMap {
-            listOfNotNull(
-                it.extensions.findByType<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec>()?.version?.orNull,
-                it.extensions.findByType<org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec>()?.version?.orNull,
-            )
-        }.toSet()
-        @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-        val binaryenVersions = allprojects.mapNotNull {
-            it.extensions.findByType<org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec>()?.version?.orNull
-        }.toSet()
-
-        fun resolve(coordinates: List<String>): Int {
-            val deps = coordinates.map { dependencies.create(it) }.toTypedArray()
-            return configurations.detachedConfiguration(*deps).apply { isTransitive = false }.resolve().size
-        }
-
-        // Kotlin/Native prebuilt archives come from Maven Central (settings repositories). Resolve them
-        // BEFORE adding the temporary repositories below: any project-level repository makes Gradle ignore
-        // the settings repositories for this project.
-        val konanHosts = listOf("linux-x86_64@tar.gz", "macos-aarch64@tar.gz", "macos-x86_64@tar.gz", "windows-x86_64@zip")
-        val konan = resolve(konanHosts.map { "org.jetbrains.kotlin:kotlin-native-prebuilt:$kotlinVersion:$it" })
-
-        // Same repository layouts KGP uses for its own downloads.
-        val temporary = listOf(
-            repositories.ivy {
-                url = uri("https://nodejs.org/dist")
-                patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
-                metadataSources { artifact() }
-                content { includeModule("org.nodejs", "node") }
-            },
-            repositories.ivy {
-                url = uri("https://github.com/WebAssembly/binaryen/releases/download")
-                patternLayout { artifact("version_[revision]/binaryen-version_[revision]-[classifier].[ext]") }
-                metadataSources { artifact() }
-                content { includeModule("com.github.webassembly", "binaryen") }
-            },
-        )
-        try {
-            val nodePlatforms = listOf("darwin-arm64@tar.gz", "darwin-x64@tar.gz", "linux-arm64@tar.gz", "linux-x64@tar.gz", "win-x64@zip")
-            val binaryenPlatforms = listOf("aarch64-linux", "arm64-macos", "arm64-windows", "x86_64-linux", "x86_64-macos", "x86_64-windows")
-            // One configuration per version: within a single configuration, conflict resolution would keep only the
-            // highest version of a module and silently skip the others (JS and Wasm can pin different Node versions).
-            val node = nodeVersions.sumOf { v -> resolve(nodePlatforms.map { "org.nodejs:node:$v:$it" }) }
-            val binaryen = binaryenVersions.sumOf { v -> resolve(binaryenPlatforms.map { "com.github.webassembly:binaryen:$v:$it@tar.gz" }) }
-            logger.lifecycle("Resolved cross-host toolchain archives: Kotlin/Native $konan, Node.js $node $nodeVersions, Binaryen $binaryen $binaryenVersions")
-            // A missing archive already fails resolution; zero can only mean version discovery found nothing (a KGP
-            // API change), which would leave the other CI hosts' archives unpinned and fail them under strict mode.
-            check(konan > 0 && node > 0 && binaryen > 0) { "No cross-host archives resolved for a toolchain kind: fix the version discovery above" }
-        } finally {
-            repositories.removeAll(temporary.toSet())
-        }
     }
 }
