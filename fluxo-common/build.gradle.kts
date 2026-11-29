@@ -88,14 +88,15 @@ fkcSetupMultiplatform(
         projectName = "fluxo-common"
         setupCoroutines = false
     },
-) {
-    common.main.dependencies {
-        implementation(libs.kotlin.stdlib)
-    }
-    jsSet.main.dependencies {
-        implementation(libs.kotlin.stdlib.js)
-    }
-}
+    kotlin = {
+        common.main.dependencies {
+            implementation(libs.kotlin.stdlib)
+        }
+        jsSet.main.dependencies {
+            implementation(libs.kotlin.stdlib.js)
+        }
+    },
+)
 
 extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
     // Lazy + absence-tolerant: harness target-split variants (e.g. windows split_targets)

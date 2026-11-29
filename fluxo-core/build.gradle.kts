@@ -30,16 +30,17 @@ fkcSetupMultiplatform(
         setupDependencies = true
         addStdlibDependency = true
     },
-) {
-    common {
-        main.dependencies {
-            api(projects.fluxoCommon)
-            // Public types extend coroutines types (Store is a StateFlow and a CoroutineScope), so consumers need it on
-            // their compile classpath; the harness's setupCoroutines adds it only as an implementation dependency.
-            api(libs.kotlinx.coroutines.core)
+    kotlin = {
+        common {
+            main.dependencies {
+                api(projects.fluxoCommon)
+                // Public types extend coroutines types (Store is a StateFlow and a CoroutineScope), so consumers need it on
+                // their compile classpath; the harness's setupCoroutines adds it only as an implementation dependency.
+                api(libs.kotlinx.coroutines.core)
+            }
         }
-    }
-}
+    },
+)
 
 extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
     // See fluxo-common/build.gradle.kts for the rationale on the lazy matching idiom.

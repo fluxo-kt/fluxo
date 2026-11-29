@@ -19,16 +19,17 @@ fkcSetupMultiplatform(
         // Maven artifactId — without it modules collide on the root projectName.
         projectName = "fluxo-data"
     },
-) {
-    common.main.dependencies {
-        api(projects.fluxoCommon)
-        api(libs.kotlinx.coroutines.core)
-    }
-    common.test.dependencies {
-        implementation(kotlin("test"))
-        implementation(libs.kotlinx.coroutines.test)
-    }
-}
+    kotlin = {
+        common.main.dependencies {
+            api(projects.fluxoCommon)
+            api(libs.kotlinx.coroutines.core)
+        }
+        common.test.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    },
+)
 
 extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
     // See fluxo-common/build.gradle.kts for the rationale on the lazy matching idiom.
