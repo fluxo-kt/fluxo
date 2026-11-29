@@ -40,7 +40,7 @@ jobs:
       cancel-in-progress: true
     name: Regenerate baselines
     # macOS: only a macOS host resolves the Apple-target artefacts; the other hosts' toolchain archives are
-    # covered by the `resolveCrossHostToolchains` task inside the regen.
+    # resolved by fluxo-kmp-conf during the metadata write.
     runs-on: macos-latest
     # Bounds a hang only: a full-graph regen takes most of an hour on a hosted macOS runner.
     timeout-minutes: 90

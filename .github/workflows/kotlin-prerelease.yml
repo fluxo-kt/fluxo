@@ -8,7 +8,7 @@ name: Kotlin pre-release
 #
 # Deliberately looser than build.yml, because the pre-release graph is not what is published:
 # - lenient dependency verification: its artefacts are not pinned in gradle/verification-metadata.xml
-#   (settings.gradle.kts exempts builds with fluxo.kotlin from the strict-CI guard);
+#   (ALLOW_LENIENT_CI_VERIFICATION lets fluxo-kmp-conf accept it on CI);
 # - yarn locks upgraded in the runner: the pre-release KGP bundles other npm tool versions;
 # - no checkKotlinAbi (one task for the jvm, android and klib dumps; klibApiCheck is only an alias of it): the narrowed target set differs from the committed klib dump, and the main Build checks all three; no dependencyGuard
 #   (the resolved graph differs from the committed snapshots).
@@ -103,6 +103,7 @@ jobs:
         if: steps.kotlin.outputs.version != ''
         env:
           KOTLIN_VERSION: ${{ steps.kotlin.outputs.version }}
+          ALLOW_LENIENT_CI_VERIFICATION: true
         run: >
           ./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock
           "-Pfluxo.kotlin=$KOTLIN_VERSION" --dependency-verification=lenient --stacktrace
@@ -111,6 +112,7 @@ jobs:
         if: steps.kotlin.outputs.version != ''
         env:
           KOTLIN_VERSION: ${{ steps.kotlin.outputs.version }}
+          ALLOW_LENIENT_CI_VERIFICATION: true
         run: >
           ./gradlew build -x checkKotlinAbi -x dependencyGuard
           "-Pfluxo.kotlin=$KOTLIN_VERSION" --dependency-verification=lenient
