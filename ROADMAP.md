@@ -1,6 +1,11 @@
 
 ## Roadmap
 
+* [ ] **After the next fluxo-kmp-conf release whose tag contains `.github/actions/published-state`:** delete
+  `actions-up-ignore` from that `uses:` line in `.github/workflows/release.yml` and run `actions-up` to pin the
+  release. Until then the line stays on the verified dev commit SHA: actions-up would swap it for the newest
+  release tag, which lacks the action (v0.23.1 predates it).
+
 * [ ] **Restore static analysis (high priority).** Detekt, Spotless and the harness lint setup are off:
   fluxo-kmp-conf enables them only with `setupVerification = true`, which the root build never sets
   (`enableSpotless = true` is inert without it). With the flag on, Spotless reformats a large share of the sources,
