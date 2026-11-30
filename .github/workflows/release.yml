@@ -104,6 +104,7 @@ jobs:
           fi
 
       - name: Verify tag matches the release version
+        id: release_version
         # Fail fast before the build: the resolved Gradle version (single source of
         # truth) must equal the tag and must not be a snapshot — otherwise a v* tag
         # would publish a mismatched or unsigned-snapshot artifact.
@@ -118,6 +119,7 @@ jobs:
             echo "::error::Refusing to release SNAPSHOT version '$version' on a v* tag."
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Verify release build (API + check)
         run: >
@@ -138,7 +140,20 @@ jobs:
           ./gradlew cyclonedxBom
           --no-configuration-cache --stacktrace
 
+      # Central never accepts a version twice, so a rerun after a partial or slow publish must skip
+      # it. The shared probe retries rate limits and fails on an answer it cannot decide.
+      - name: Published state
+        id: published
+        uses: fluxo-kt/fluxo-kmp-conf/.github/actions/published-state@dev
+        with:
+          version: ${{ steps.release_version.outputs.version }}
+          central: |
+            io.github.fluxo-kt:fluxo-core
+            io.github.fluxo-kt:fluxo-common
+            io.github.fluxo-kt:fluxo-data
+
       - name: Publish release to Maven Central
+        if: steps.published.outputs.central_published != 'true'
         run: >
           ./gradlew publishAndReleaseToMavenCentral
           --no-configuration-cache --stacktrace --scan

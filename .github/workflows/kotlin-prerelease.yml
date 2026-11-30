@@ -74,7 +74,7 @@ jobs:
         # catalog compiler: after a stable release is adopted and before the next line's first preview, there is
         # nothing ahead to warn about, so the lane skips instead of re-building a stable version leniently.
         run: |
-          curl -fsSL https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml \
+          curl --retry 5 --retry-connrefused --retry-max-time 300 -fsSL https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml \
             -o "$RUNNER_TEMP/kgp.xml"
           version=$(python3 - "$RUNNER_TEMP/kgp.xml" gradle/libs.versions.toml <<'EOF'
           import re, sys
