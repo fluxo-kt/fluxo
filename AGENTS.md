@@ -120,6 +120,7 @@ For `apiDump`, see Gotcha #4. `dependencyUpdates` prints "Failed to determine th
 
 ## Where deeper docs live
 
+- **Before tagging ANY release, test-release it and build every consumer against that artifact**, because a green `check` builds no POM and tests no published artifact: run `./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch>` (never the real `~/.m2`). Then in each consumer on this device (every local checkout whose `gradle/libs.versions.toml` names `fluxo-core`) pin that version, put `mavenLocal()` first in its repositories and build it with the same `-Dmaven.repo.local`. Compare every module's POM field by field with the one Maven Central serves for the latest release. A defect found after the tag costs another release.
 - Usage examples + benchmarks: `README.md`. Roadmap: `ROADMAP.md`. Releasing: `RELEASING.md` (tag-push → vanniktech → Central Portal; secrets, snapshot/release split, the 4-layer publication wiring).
 - Per-module READMEs are minimal/single-line.
 - **Deepest semantics live in KDoc inside source.** Start with `FluxoSettings`, `FluxoStore.<init>` and `onStart`/`onIntent`, `IntentStrategy`, `SideEffectStrategy`, `GuaranteedEffect`, `StoreScope`, `IntentStrategyGuardian`.
