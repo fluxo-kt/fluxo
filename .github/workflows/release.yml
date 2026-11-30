@@ -158,6 +158,12 @@ jobs:
           ./gradlew publishAndReleaseToMavenCentral
           --no-configuration-cache --stacktrace --scan
 
+      # Sigstore bundles are produced by signing each publication, which any publish task runs; a
+      # rerun that skipped Central still needs them for the GitHub release, so publish locally.
+      - name: Sign artefacts (when Central already had the version)
+        if: steps.published.outputs.central_published == 'true'
+        run: ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace
+
       - name: Collect supply-chain artefacts (SBOMs + Sigstore bundles)
         # Flatten the per-module SBOMs and Sigstore bundles into a single staging
         # directory so the Release step can upload them as a single asset glob.
