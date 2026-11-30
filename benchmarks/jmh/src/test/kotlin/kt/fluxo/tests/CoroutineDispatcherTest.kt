@@ -13,7 +13,13 @@ import java.lang.System.currentTimeMillis
 @Suppress("InjectDispatcher")
 class CoroutineDispatcherTest {
     private companion object {
-        private const val TIME_LIMIT_MILLIS = 10_000L
+        /**
+         * How long each case repeats the benchmark to surface a freeze on that dispatcher.
+         * fluxo-kmp-conf fails any unit case over 5 s (scaled by host load, TEST_CASE_TIME_LIMIT),
+         * so a 10 s loop failed every quiet run and passed only on a loaded host; 2 s still runs
+         * the benchmark many times and stays inside that budget with framework setup included.
+         */
+        private const val TIME_LIMIT_MILLIS = 2_000L
     }
 
 
