@@ -57,11 +57,6 @@ android-gradle-plugin = "9.5.3"
 # https://github.com/detekt/detekt/releases (2.x is alpha: stable only)
 detekt = "1.23.8"
 
-# Kotlin code coverage plugin
-# https://github.com/Kotlin/kotlinx-kover/releases
-# https://mvnrepository.com/artifact/org.jetbrains.kotlinx.kover/org.jetbrains.kotlinx.kover.gradle.plugin
-kover = "0.9.11"
-
 # Vanniktech Maven Publish — Central Portal publication for the library modules.
 # The fluxo-kmp-conf harness configures this plugin through calls compiled against its own
 # version, so a version different from the harness's can break configuration. Before taking
@@ -241,7 +236,6 @@ kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
 kotlin-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 
-kotlinx-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 
 kotlinx-atomicfu = { id = "org.jetbrains.kotlinx.atomicfu", version.ref = "atomicfu" }
 

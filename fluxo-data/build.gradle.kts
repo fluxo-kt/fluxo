@@ -1,5 +1,4 @@
 plugins {
-    alias(libs.plugins.kotlinx.kover)
     // Publication plugin: the harness configures but requires it applied here.
     alias(libs.plugins.vanniktech.mvn.publish)
     // Supply chain: per-publication Sigstore signing + CycloneDX SBOM.

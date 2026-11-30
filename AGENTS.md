@@ -78,7 +78,7 @@ Each cites a symbol or file so you can verify in one read.
 ## Common commands
 
 ```
-./gradlew check                                  # full verify (tests, kover, ABI, dependency guard; NOT lint/detekt/Spotless — gotcha #32)
+./gradlew check                                  # full verify (tests, kover with -Pkover, ABI, dependency guard; NOT lint/detekt/Spotless — gotcha #32)
 ./gradlew :fluxo-core:jvmTest                    # fast inner loop
 ./updateBaselines                                # regenerate ALL baselines (yarn locks, dep guard, verification metadata, API dumps) with correct env
 ./updateBaselines --deps-only                    # only dependency-derived baselines (what the Dependabot workflow runs)
@@ -115,7 +115,7 @@ For `apiDump`, see Gotcha #4. `dependencyUpdates` prints "Failed to determine th
 ## Testing
 
 - `commonTest` for KMP-wide tests; platform-specific tests in their own source sets. Use `runUnitTest`/`runTest` + `CoroutineScopeAwareTest` + `TestFlowObserver` from `kt.fluxo.test`.
-- Coverage thresholds enforced via Kover; failing them fails `check`. See `koverReport` block in root `build.gradle.kts` for current values.
+- Coverage thresholds are enforced by Kover only with `-Pkover` (then failing them fails `check`; CI's non-Windows build lane passes it). The `kover {}` block in `settings.gradle.kts` holds the values.
 - No instrumented Android tests; integrations (Compose, ViewModel, Essenty, Arrow, LiveData) are roadmap, not shipped.
 
 ## Where deeper docs live

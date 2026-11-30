@@ -1,5 +1,4 @@
 plugins {
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.kotlinx.atomicfu)
     // Applied here (not `apply false`): the harness configures but never applies the
     // publication plugin, so it must already be on this library module's classpath.

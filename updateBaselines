@@ -87,7 +87,7 @@ rerun="--rerun-tasks"
 # shellcheck disable=SC2086
 ./gradlew --write-verification-metadata sha256 $baseline_tasks $rerun $dry_run -Pci --console=plain --continue
 # shellcheck disable=SC2086
-./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml $dry_run -Pci --console=plain --continue
+./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml koverXmlReport -Pkover $dry_run -Pci --console=plain --continue
 
 if [ -n "$dry_run" ]; then
   rm -f gradle/verification-metadata.dryrun.xml

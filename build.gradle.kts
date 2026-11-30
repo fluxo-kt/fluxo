@@ -30,7 +30,6 @@ plugins {
     alias(libs.plugins.android.lib) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.dokka) apply false
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.fluxo.bcv.js) apply false
     // `apply false`, but declared here so the publication plugin loads into the root
     // plugin classloader the harness shares — the harness is compiled `compileOnly`
@@ -114,80 +113,6 @@ fkcSetupRaw {
     // TODO: BinaryCompatibilityValidatorConfig.disableForNonRelease = true
 }
 
-dependencies {
-    kover(projects.fluxoCommon)
-    kover(projects.fluxoCore)
-    kover(projects.fluxoData)
-}
-
-kover {
-    // TODO: Disable Kover by default to reduce performance penalty.
-    //  https://github.com/Kotlin/kotlinx-kover/issues/531#issuecomment-1929483468
-
-    val isCI by isCI()
-    reports {
-        total {
-            xml {
-                onCheck = true
-                xmlFile = layout.buildDirectory.file("reports/kover-merged-report.xml")
-            }
-            html {
-                onCheck = !isCI && isRelease
-                htmlDir = layout.buildDirectory.dir("reports/kover-merged-report-html")
-            }
-
-            verify {
-                onCheck = true
-                rule {
-                    groupBy = kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.APPLICATION
-                    minBound(50)
-                    bound {
-                        minValue = 72
-                        coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
-                        aggregationForGroup = kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-                    }
-                    bound {
-                        minValue = 65
-                        coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.INSTRUCTION
-                        aggregationForGroup = kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-                    }
-                    bound {
-                        minValue = 50
-                        coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
-                        aggregationForGroup = kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-                    }
-                }
-            }
-        }
-        filters {
-            excludes {
-                classes(
-                    *listOfNotNull(
-                        // Test classes
-                        "kt.fluxo.test.*",
-                        "kt.fluxo.tests.*",
-                        // Inline DSL with coverage not detected in release mode.
-                        if (isRelease) "kt.fluxo.core.FluxoKt*" else null,
-                        if (isRelease) "kt.fluxo.core.dsl.MigrationKt*" else null,
-                    ).toTypedArray(),
-                )
-
-                if (isRelease) {
-                    annotatedBy(
-                        // Coverage is invalid for inline and InlineOnly methods in release mode.
-                        "*Inline*",
-                        // No real need for a deprecated methods' coverage.
-                        "*Deprecated*",
-                        // JvmSynthetic used as a marker
-                        // for migration helpers hidden from non-kotlin usage
-                        // and not supposed for coverage.
-                        "*Synthetic*",
-                    )
-                }
-            }
-        }
-    }
-}
 
 // Drift gate: rejects deprecated/removed/no-op Gradle-properties keys with rationale.
 // Parsing via java.util.Properties — regex would mishandle line continuations + escapes

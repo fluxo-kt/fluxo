@@ -143,7 +143,7 @@ jobs:
         id: check
         if: matrix.os != 'windows-latest'
         timeout-minutes: 50
-        run: ./gradlew build assemble check --stacktrace --continue --scan
+        run: ./gradlew build assemble check koverXmlReport koverLog -Pkover --stacktrace --continue --scan
 
       - name: 'Build and check on ${{ matrix.os }} (split_targets, release)'
         if: matrix.os == 'windows-latest'
@@ -179,7 +179,7 @@ jobs:
           JAVA_VERSION: ${{ matrix.java }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./build/reports/kover-merged-report.xml
+          files: ./build/reports/kover/report.xml
           env_vars: OS,JAVA_VERSION
           flags: 'unit-tests,${{ matrix.os }}'
           name: 'codecov-${{ matrix.os }}'

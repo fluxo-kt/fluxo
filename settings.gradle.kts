@@ -45,6 +45,45 @@ pluginManagement {
 plugins {
     // https://plugins.gradle.org/plugin/com.gradle.develocity
     id("com.gradle.develocity") version "4.6.1"
+    // https://github.com/Kotlin/kotlinx-kover/releases
+    // Coverage of every module, aggregated at the root. It instruments only with -Pkover (one CI
+    // lane), so ordinary builds pay nothing; then check runs koverVerify, and fluxo-kmp-conf adds
+    // koverLog, which this plugin lacks.
+    id("org.jetbrains.kotlinx.kover.aggregation") version "0.9.11"
+}
+
+kover {
+    reports {
+        excludedProjects.addAll(":benchmarks", ":benchmarks:jmh")
+        excludedClasses.addAll("kt.fluxo.test.*", "kt.fluxo.tests.*")
+        // RELEASE as fluxo-kmp-conf reads it (environment or Gradle property).
+        val isRelease = (providers.environmentVariable("RELEASE").orNull
+            ?: providers.gradleProperty("RELEASE").orNull) == "true"
+        if (isRelease) {
+            // Release builds inline these DSL helpers, so their coverage is not detected.
+            excludedClasses.addAll("kt.fluxo.core.FluxoKt*", "kt.fluxo.core.dsl.MigrationKt*")
+            // Inline/InlineOnly coverage is invalid in release mode, deprecated members need none,
+            // and JvmSynthetic marks migration helpers hidden from non-Kotlin callers.
+            excludesAnnotatedBy.addAll("*Inline*", "*Deprecated*", "*Synthetic*")
+        }
+        verify {
+            rule {
+                groupBy = kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.APPLICATION
+                bound {
+                    minValue = 72
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
+                }
+                bound {
+                    minValue = 65
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.INSTRUCTION
+                }
+                bound {
+                    minValue = 50
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
+                }
+            }
+        }
+    }
 }
 
 dependencyResolutionManagement {
