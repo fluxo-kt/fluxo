@@ -65,3 +65,9 @@
 * [ ] Documentation and examples
 * [ ] \(Optional) Undo/Redo
 * [ ] \(Optional) Stores synchronization
+
+## Replay intent cancellation and stale side-job completion
+
+The intent-strategy coverage and planned store events above already distinguish bootstrap cancellation, side-job restart and undelivered effects. A scheduled coroutine test can order old-job completion before and after restart or shutdown through the real store. Assert the resulting state and delivery guarantees for the selected intent strategy. Compare hand-authored schedules using the test dispatcher with generated histories where the number of interacting operations justifies them. Keep per-target checks for behaviors the deterministic dispatcher bypasses.
+
+Source: [Deterministic Simulation Testing](https://martinfowler.com/articles/deterministic-simulation-testing.html). Vault: `06-topics/programming/Replay fault interleavings by controlling when effects become visible.md`.
