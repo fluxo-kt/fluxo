@@ -107,7 +107,7 @@ net.java.dev.jna:jna:5.6.0
 net.sf.jopt-simple:jopt-simple:4.9
 net.sf.kxml:kxml2:2.3.0
 org.apache.commons:commons-compress:1.27.1
-org.apache.commons:commons-lang3:3.21.0
+org.apache.commons:commons-lang3:3.22.0
 org.apache.httpcomponents:httpclient:4.5.14
 org.apache.httpcomponents:httpcore:4.4.16
 org.apache.httpcomponents:httpmime:4.5.6

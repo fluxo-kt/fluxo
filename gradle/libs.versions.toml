@@ -160,7 +160,7 @@ bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycast
 bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 # AGP lint/sdk-common bring commons-lang3, httpclient, jdom2 and jose4j; sigstore-java brings httpclient5/httpcore5;
 # KGP's swift-export tooling brings opentelemetry-api.
-commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.21.0" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.22.0" }
 httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
 httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version = "5.6.5" }
 httpcore5 = { module = "org.apache.httpcomponents.core5:httpcore5", version = "5.4.4" }
