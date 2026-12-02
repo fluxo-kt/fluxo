@@ -286,4 +286,4 @@ task-tree = { id = "com.dorongold.task-tree", version = "4.0.2" }
 
 # JMH benchmarking for Gradle
 # https://github.com/melix/jmh-gradle-plugin/releases
-jmh = { id = "me.champeau.jmh", version = "0.7.3" }
+jmh = { id = "me.champeau.jmh", version = "0.7.4" }
