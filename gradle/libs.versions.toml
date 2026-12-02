@@ -100,7 +100,7 @@ reduktor = "0.4"                    # https://github.com/g000sha256/reduktor/tag
 reduxkotlin = "0.6.2"               # https://mvnrepository.com/artifact/org.reduxkotlin/redux-kotlin-threadsafe
 respawnFlowMVI = "3.2.1"            # https://mvnrepository.com/artifact/pro.respawn.flowmvi/core
 tinderStateMachine = "0.3.0"        # https://github.com/Tinder/StateMachine/releases (no release since 0.3.0 in 2021; frozen as comparison baseline)
-visualfsm = "4.1.0"                 # https://mvnrepository.com/artifact/ru.kontur.mobile.visualfsm/visualfsm-core (4.x wires transitions through KSP-generated factories; its KSP processor is Java 21 bytecode and loads in the Gradle daemon, hence the JDK 25 daemon)
+visualfsm = "4.2.1"                 # https://mvnrepository.com/artifact/ru.kontur.mobile.visualfsm/visualfsm-core (4.x wires transitions through KSP-generated factories; its KSP processor is Java 21 bytecode and loads in the Gradle daemon, hence the JDK 25 daemon)
 
 
 [libraries]
