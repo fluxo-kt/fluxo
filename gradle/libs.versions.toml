@@ -173,7 +173,7 @@ opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "
 freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
 # Dokka 2.2.0's HTML generator brings jsoup 1.16.1 (GHSA-65r4-943x-97jj: < 1.23.2).
 # https://mvnrepository.com/artifact/org.jsoup/jsoup
-jsoup = { module = "org.jsoup:jsoup", version = "1.23.2" }
+jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
 
 # Benchmark comparison libraries (benchmarks/jmh only). Declared here, not as "group:artifact:" + version strings in
 # the build script, because Dependabot reads a catalog version only through a library or plugin entry.
