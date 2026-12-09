@@ -178,7 +178,7 @@ jobs:
         # Creates (or updates) the GH Release for this tag and uploads SBOMs +
         # Sigstore bundles as assets. `make_latest: legacy` lets the repo's
         # release-ordering config decide latest (don't force on every tag).
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ github.ref_name }}
           files: ${{ runner.temp }}/release-assets/*
