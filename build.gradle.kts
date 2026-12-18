@@ -209,6 +209,20 @@ tasks.named("check") {
     dependsOn(checkForbiddenFlags)
 }
 
+// The root `classpath` baseline pins the PUBLISHED harness: settings.gradle.kts turns composite mode off for
+// `dependencyGuardBaseline` (AGENTS.md gotcha #29). A dogfood build puts the sibling harness on that classpath as a
+// project (`:`) with its own stdlib, so the root guard there can only report that swap and fails every local `check`.
+// It still runs wherever the published harness resolves (CI, `-Pfluxo.dogfood=false`); module guards run in both modes.
+// Read from the included builds, not a copy of the settings predicate, so the two can never disagree.
+val localHarnessDir = rootDir.resolveSibling("fluxo-kmp-conf")
+if (gradle.includedBuilds.any { it.projectDir == localHarnessDir }) {
+    tasks.named { it == "dependencyGuard" }.configureEach {
+        onlyIf("the root classpath baseline pins the published fluxo-kmp-conf, and this build uses the local sibling") {
+            false
+        }
+    }
+}
+
 // Read here, not inside allprojects {}: the catalog accessor is a root-script member.
 val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.version}" }
 
