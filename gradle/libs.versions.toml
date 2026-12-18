@@ -29,6 +29,7 @@ kotlinApiVersion = "2.3"
 # consumer floor (`kotlinLangVersion`), below the compiler, so fluxo never forces a newer stdlib onto
 # Kotlin 2.3 consumers (the kotlinx convention). It must not exceed `kotlin`: the harness rejects that skew.
 # JS/Wasm resolve the compiler's stdlib instead: fluxo-kmp-conf (0.16+) raises their stdlib and kotlin-test to it.
+# toolchain: hold on 2.4.x until a fluxo-kmp-conf release after 0.23.1 can write verification metadata on Kotlin 2.5 (ROADMAP.md "Kotlin pre-release lane").
 kotlin = "2.4.21"
 # Raising this past 2.3.x raises the consumer floor, so .github/dependabot.yml ignores its minor and major bumps.
 kotlinCoreLibraries = "2.3.21"
@@ -36,7 +37,7 @@ kotlinCoreLibraries = "2.3.21"
 bouncycastle = "1.87"
 
 # https://github.com/google/ksp/releases
-ksp = "2.3.14"
+ksp = "2.3.16"
 
 # Dokka is a documentation engine for Kotlin/Java
 # https://github.com/Kotlin/dokka/releases (newer 2.3.x builds are Beta: stable only)
