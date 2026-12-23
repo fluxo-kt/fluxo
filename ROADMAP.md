@@ -65,6 +65,7 @@
 * [ ] Documentation and examples
 * [ ] \(Optional) Undo/Redo
 * [ ] \(Optional) Stores synchronization
+* [ ] **Measure what fluxo-core adds to a consumer's Kotlin/Wasm app.** fluxo publishes klibs, so its Wasm cost appears only in the consumer's linked `.wasm`, and nobody has measured it. Build one minimal store for `wasmJs` with and without fluxo and record the difference, compressed. If it matters, what this library can change is reachability: a strategy, guardian or debug decorator that a default `FluxoSettings` refers to is linked into every app, used or not. Post-link shrinkers are no substitute today: [wasmshake](https://github.com/sudo-kw/wasmshake) cannot read Kotlin/Wasm output (no WasmGC support at `4941b31`); that part is tracked in fluxo-kmp-conf's roadmap under "Research (not scheduled)". Evidence: Vault `02-library/01-oss/dev-and-build-tooling/wasmshake.md` and `06-topics/programming/Removing code a training run never used is safe only when the missing code stops.md`.
 
 ## Replay intent cancellation and stale side-job completion
 
