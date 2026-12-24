@@ -94,27 +94,34 @@ jobs:
           jmh: ${{ github.event_name == 'schedule' && 'IncrementIntent.*' || env.jmh_fluxo }}
         run: ./gradlew jmh --stacktrace --no-configuration-cache --scan
 
-      # Same JMH profile and runner as the main run, Fluxo rows only, with the reference commit's library sources in
-      # place; the summary compares their bytes allocated per op and warns (why not time, why no failure: benchmark-summary.main.kts). Ubuntu only:
-      # allocation comes from the same JVM bytecode on every OS, so other runners would double their run for no new signal.
-      - name: 'Benchmark Fluxo at the reference commit'
+      # Measures the bytes this commit and the reference commit allocate per op; the summary step compares them and fails
+      # on added allocation (why not time: benchmark-summary.main.kts). Exact allocation repeats to a few bytes, so one
+      # fork and one iteration are enough. Ubuntu only: the bytecode is the same on every OS.
+      - name: 'Measure allocation against the reference commit'
         if: matrix.os == 'ubuntu'
         env:
           CI: true
           jmh: ${{ env.jmh_fluxo }}
+          jmh_exact_allocation: true
+          jmh_bm: avgt
+          jmh_wi: 1
+          jmh_i: 1
+          jmh_f: 1
         shell: bash
         run: |
           results=benchmarks/jmh/build/results/jmh
           mv "$results/results.txt" "$RUNNER_TEMP/results-head.txt"
           # Put the main run's results back even when this step fails, so the summary still prints its table.
           trap 'mv "$RUNNER_TEMP/results-head.txt" "$results/results.txt"' EXIT
+          ./gradlew jmh --stacktrace --no-configuration-cache
+          mv "$results/results.txt" "$results/results-allocation.txt"
           git fetch --no-tags --depth=1 origin "$JMH_REFERENCE"
           rm -rf fluxo-core/src fluxo-common/src
           git checkout "$JMH_REFERENCE" -- fluxo-core/src fluxo-common/src
           ./gradlew jmh --stacktrace --no-configuration-cache
           mv "$results/results.txt" "$results/results-reference.txt"
 
-      # Also after a failed reference run: the table still prints, and the comparison fails on the missing reference.
+      # Also after a failed reference run: the table still prints, and the comparison fails on the missing file.
       - name: Summary
         if: ${{ !cancelled() }}
         env:

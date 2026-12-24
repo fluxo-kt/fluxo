@@ -2,11 +2,6 @@
 
 ### Now, in this order
 
-* [ ] **Make the benchmark allocation gate trustworthy.** Bytes per op do not repeat for identical code: the reference
-  commit's own `mvi_reducer` (avgt) row reads 440304 in some CI runs and 580304 in others, against a 1 % limit, so the
-  gate only warns. Find what switches a row between allocation levels (suspected: JIT escape analysis differing per
-  fork; rival: the workload itself varies), then compare a value that is stable per commit. Done when identical code
-  passes repeated runs and a planted allocation per intent fails; then make the gate fail the job again.
 * [ ] **Prepare the first release, 0.1.0.** It needs neither Kotlin 2.5 nor a new fluxo-kmp-conf. Check
   `CHANGELOG.md` against the version catalog, then publish to a scratch Maven repository and build a sample app for each platform
   family from it (no local project consumes fluxo-core yet). The tag itself waits for the maintainer. Releasing before

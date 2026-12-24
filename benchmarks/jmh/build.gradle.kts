@@ -155,8 +155,7 @@ jmh {
         },
     )
 
-    // Always measure allocation (`:gc.alloc.rate.norm`, bytes per op): it varies far less than time on shared
-    // machines, though not exactly per commit, so CI compares it and only warns (`.github/workflows/benchmark-summary.main.kts`).
+    // Always measure allocation (`:gc.alloc.rate.norm`, bytes per op).
     profilers.add("gc")
 
     // `.github/workflows/benchmark-summary.main.kts` parses the TEXT table.
@@ -165,6 +164,13 @@ jmh {
     jmhVersion.set(libs.versions.jmh)
 
     jvmArgsAppend.add("-Dkotlinx.coroutines.debug=off")
+
+    // The JIT removes objects that never leave a method, and decides that anew in every JVM: identical code measured
+    // 48 bytes per intent apart between forks. Without that optimisation the count depends only on the bytecode, so
+    // CI can compare two commits by it. Such a run is slower: never read its times.
+    if (envOrPropValue("jmh_exact_allocation") == "true") {
+        jvmArgsAppend.add("-XX:-DoEscapeAnalysis")
+    }
 }
 
 tasks.matching { it.name.startsWith("jmh") }.configureEach {

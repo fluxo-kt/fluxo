@@ -273,19 +273,20 @@ try {
 fun Int.enPlural(one: String, other: String): String = (if (this == 1) one else other).format(this)
 
 
-// Fluxo regression gate: bytes allocated per operation (`:gc.alloc.rate.norm`) by this run's Fluxo rows, against the
-// same rows built from benchmark.yml's JMH_REFERENCE commit in the same job (`results-reference.txt`).
+// Fluxo regression gate: bytes allocated per operation (`:gc.alloc.rate.norm`) by this commit's Fluxo rows
+// (`results-allocation.txt`), against the same rows built from benchmark.yml's JMH_REFERENCE commit in the same job
+// (`results-reference.txt`). Both runs switch the JIT's escape analysis off (`jmh_exact_allocation` in
+// benchmarks/jmh/build.gradle.kts), which makes the number repeat for identical code; with it on, rows jump between levels.
 // Why allocation, not time: time on a shared CI runner is noise. Identical code measured twice in one job differed by
 // 22–81 % on macOS (run 37687829186) and by 3× on a loaded workstation, so any time threshold either fails at random or
 // misses real slowdowns. Extra allocation is how coroutine state code usually gets slower.
-// Why it only warns: bytes per op switch between levels for identical code. The reference commit's own mvi_reducer (avgt)
-// row reads 440304 in some CI runs and 580304 in others, so a single pair of runs cannot tell a regression from a switch.
-// Missing or unreadable results still fail. Cost: a slowdown that allocates nothing passes; the time table above shows it.
+// Missing or unreadable results fail too. Not seen: a slowdown that allocates nothing (the time table above shows it), and
+// an object nothing reads, which the JIT deletes anyway. A stored 24-byte object per intent reads +6 to +17 %.
 // Why a reference build in the same job, not stored numbers: allocation shifts with the JDK and the coroutines version,
 // so a stored number goes stale on every toolchain bump, while both sides of a same-job comparison move together.
 // Enabled by JMH_REFERENCE_CHECK=1 (benchmark.yml), so local runs only print the table above.
 if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "true")) {
-    run check@{
+    run {
         try {
             data class Row(val benchmark: String, val mode: String, val score: BigDecimal, val error: BigDecimal)
 
@@ -303,14 +304,15 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
             }.toList()
 
             val dir = "benchmarks/jmh/build/results/jmh"
+            val currentFile = File("$dir/results-allocation.txt")
             val referenceFile = File("$dir/results-reference.txt")
-            if (!referenceFile.exists()) {
-                System.err.println("[reference-check] no ${referenceFile.path}: the reference run did not complete (see its step log)")
+            for (f in arrayOf(currentFile, referenceFile)) if (!f.exists()) {
+                System.err.println("[reference-check] no ${f.path}: the allocation run did not complete (see its step log)")
                 System.exit(1)
             }
             val alloc = ":gc.alloc.rate.norm"
             val reference = referenceFile.rows().filter { it.benchmark.endsWith(alloc) }.associateBy { it.benchmark to it.mode }
-            val current = File("$dir/results.txt").rows().filter { it.benchmark.endsWith(alloc) }
+            val current = currentFile.rows().filter { it.benchmark.endsWith(alloc) }
 
             val bd100 = BigDecimal(100)
             // Compares means and ignores the error column. 1 % is far below an added object per intent.
@@ -327,7 +329,7 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
             }
             if (verdicts.isEmpty()) {
                 System.err.println(
-                    "[reference-check] no rows match between results.txt (${current.size}) and " +
+                    "[reference-check] no rows match between ${currentFile.name} (${current.size}) and " +
                         "${referenceFile.name} (${reference.size}); refusing to pass silently",
                 )
                 System.exit(1)
@@ -342,21 +344,19 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
             println("|-----------|:----:|-------------:|---------------:|--:|:-------:|")
             for (v in verdicts) {
                 val name = v.row.benchmark.removeSuffix(alloc)
-                println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "⚠️"} |")
+                println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "❌"} |")
             }
             if (failed.isNotEmpty()) {
                 for (v in failed) {
                     val change = "${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}"
-                    System.err.println("::warning::[reference-check] ${v.row.benchmark} (${v.row.mode}): $change")
+                    System.err.println("::error::[reference-check] ${v.row.benchmark} (${v.row.mode}): $change")
                 }
-                val explanation = "Rows marked ⚠️ allocate more than 1% above the reference in this run. Identical code " +
-                    "also does this, so it is no verdict: repeat both commits several times with `-prof gc` and compare " +
-                    "the levels each one reaches. If added allocation is " +
-                    "confirmed and intended, move JMH_REFERENCE in benchmark.yml to this commit."
+                val explanation = "Rows marked ❌ allocate more than 1% above the reference. Find the added allocation and " +
+                    "remove it. If it is intended, say why in the commit that moves JMH_REFERENCE in benchmark.yml to it."
                 println()
                 println(explanation)
                 System.err.println("[reference-check] $explanation")
-                return@check
+                System.exit(1)
             }
             System.err.println("[reference-check] all ${verdicts.size} rows within the gate")
         } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
