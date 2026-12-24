@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -450,6 +451,32 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
             stale.join()
             assertTrue("Lost update" in error?.message.orEmpty(), "$parallelStrategy: $error")
             assertEquals(12, container.value, "$parallelStrategy")
+            container.closeAndWait()
+        }
+    }
+
+    /** Two overlapping loads: neither result depends on the previous state, so a double refresh must not fail. */
+    @Test
+    fun intent_guardian_allows_overlapping_writes_that_read_nothing() = t {
+        for (parallelStrategy in arrayOf(Direct, Parallel)) {
+            val container = backgroundScope.container("initial") {
+                intentStrategy = parallelStrategy
+                debugChecks = true
+            }
+            val bothStarted = Mutex(locked = true)
+            val first = container.send {
+                updateState { "$it, loading" }
+                bothStarted.lock()
+                value = "first"
+            }
+            container.send {
+                value = "loading"
+                bothStarted.unlock()
+                first.join()
+                value = "second"
+            }.join()
+            assertEquals("second", container.value, "$parallelStrategy")
+            assertTrue(container.isActive, "$parallelStrategy")
             container.closeAndWait()
         }
     }

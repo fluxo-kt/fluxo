@@ -26,13 +26,23 @@ internal class IntentStrategyGuardian(
     private val usedProperly = atomic(false)
     private val closed = atomic(false)
 
-    /** Last state this handler read or wrote, or [NOT_SEEN]. Tracked only for [parallelProcessing]. */
-    private val seenState = atomic<Any?>(NOT_SEEN)
+    /** State this handler has read since its last write, or [NOT_READ]. Tracked only for [parallelProcessing]. */
+    private val readState = atomic<Any?>(NOT_READ)
 
-    /** Remembers the [state] the handler bases its next plain write on. */
-    fun onStateSeen(state: Any?) {
+    /** Remembers the [state] the next plain write may be based on. */
+    fun onStateRead(state: Any?) {
         if (parallelProcessing) {
-            seenState.value = state
+            readState.value = state
+        }
+    }
+
+    /**
+     * Forgets the read: `value = Loading; …; value = Loaded(data)` depends on no earlier state, so two overlapping loads
+     * are correct. The price: a value kept from before the first write and used in a later one is not caught.
+     */
+    fun onStateWritten() {
+        if (parallelProcessing) {
+            readState.value = NOT_READ
         }
     }
 
@@ -40,12 +50,12 @@ internal class IntentStrategyGuardian(
      * Checks a plain write (`value = …`) against the [current] state.
      *
      * In a parallel strategy another intent can change the state between this handler's read and its write, and the
-     * plain write would silently erase that change. Only an actual loss fails: a state still equal to the seen one, an
+     * plain write would silently erase that change. Only an actual loss fails: a state still equal to the one read, an
      * atomic `updateState`, and a write after no read are all correct.
      */
     fun checkNoLostUpdate(current: Any?) {
-        val seen = seenState.value
-        check(seen === NOT_SEEN || seen == current) {
+        val read = readState.value
+        check(read === NOT_READ || read == current) {
             "Lost update: the state was changed by another intent after this one had read it, and `value = …` would erase " +
                 "that change. Use `updateState { }`, which reads and writes atomically.$info"
         }
@@ -137,6 +147,6 @@ internal class IntentStrategyGuardian(
     }
 
     private companion object {
-        private val NOT_SEEN = Any()
+        private val NOT_READ = Any()
     }
 }
