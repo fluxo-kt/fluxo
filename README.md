@@ -45,12 +45,12 @@ implementation("com.github.fluxo-kt.fluxo:fluxo-data:<commit>")
 
 ### SNAPSHOT artefacts (not published yet)
 [![Latest snapshot](https://img.shields.io/badge/dynamic/xml?color=f68244&logo=gradle&label=Latest%20snapshot&query=%2F%2Fversion%5Blast%28%29%5D&url=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Ffluxo-kt%2Ffluxo-core%2Fmaven-metadata.xml)](https://central.sonatype.com/repository/maven-snapshots/io/github/fluxo-kt/fluxo-core/maven-metadata.xml)
-<br>Snapshot version follows the catalog `version` key (currently `0.1.0-SNAPSHOT`); pushes to `main` will publish it to the Central Portal snapshot repository once the namespace enables snapshots; until then these coordinates do not resolve.
+<br>Each push to `main` will publish a snapshot whose version names its commit, `0.1-<short commit>-SNAPSHOT` (the badge shows the latest), to the Central Portal snapshot repository once the namespace enables snapshots; until then these coordinates do not resolve.
 
 ```kotlin
-implementation("io.github.fluxo-kt:fluxo-core:0.1.0-SNAPSHOT")
+implementation("io.github.fluxo-kt:fluxo-core:0.1-<short commit>-SNAPSHOT")
 // For common data states
-implementation("io.github.fluxo-kt:fluxo-data:0.1.0-SNAPSHOT")
+implementation("io.github.fluxo-kt:fluxo-data:0.1-<short commit>-SNAPSHOT")
 ```
 ```kotlin
 // in `settings.gradle.kts` of the project
@@ -63,7 +63,7 @@ repositories {
 
 ```toml
 [versions]
-fluxo = "0.1.0-SNAPSHOT"
+fluxo = "0.1-<short commit>-SNAPSHOT"
 
 [libraries]
 fluxo-core = { module = "io.github.fluxo-kt:fluxo-core", version.ref = "fluxo" }
