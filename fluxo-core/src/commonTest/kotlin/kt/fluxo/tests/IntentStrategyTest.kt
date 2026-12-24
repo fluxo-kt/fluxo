@@ -32,7 +32,6 @@ import kt.fluxo.core.internal.FluxoStore
 import kt.fluxo.core.store
 import kt.fluxo.core.updateState
 import kt.fluxo.test.CoroutineScopeAwareTest
-import kt.fluxo.test.DEFAULT_TEST_TIMEOUT_MS
 import kt.fluxo.test.TestLoggingStoreFactory
 import kt.fluxo.test.runUnitTest
 import kt.fluxo.test.testLog
@@ -139,14 +138,13 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
         return results
     }
 
-    private fun t(timeoutMs: Long = DEFAULT_TEST_TIMEOUT_MS, testBody: suspend TestScope.() -> Unit): TestResult =
-        runUnitTest(timeoutMs = timeoutMs, testBody = testBody)
+    private fun t(testBody: suspend TestScope.() -> Unit): TestResult = runUnitTest(testBody = testBody)
 
 
     // region Fifo
 
     @Test
-    fun fifo_test_scope() = t(timeoutMs = 5_000) { fifo_test() }
+    fun fifo_test_scope() = t { fifo_test() }
 
     @Test
     fun fifo_background_scope() = t { backgroundScope.fifo_test() }
@@ -170,7 +168,7 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     fun fifo_background_scope_plus_non_parallel_dispatcher() = t { (backgroundScope + NonParallelDispatcher).fifo_test() }
 
     @Test
-    fun fifo_generic_scope() = t(timeoutMs = 20_000) { scope.fifo_test() }
+    fun fifo_generic_scope() = t { scope.fifo_test() }
 
     private suspend fun CoroutineScope.fifo_test() = intent_strategy_test(strategy = Fifo, equal = true)
 

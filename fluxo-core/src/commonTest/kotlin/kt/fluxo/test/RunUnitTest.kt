@@ -23,9 +23,10 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val DEBUG = false
 
 /**
- * The default timeout to use when running a test.
+ * Only stops a hung test, so it is far above any healthy run: the first test of a JVM took over 5 s to load its classes
+ * on an overloaded machine and failed a lower limit.
  */
-internal const val DEFAULT_TEST_TIMEOUT_MS = 5_000L
+internal const val DEFAULT_TEST_TIMEOUT_MS = 60_000L
 
 /**
  * [runTest] with custom default [timeout][timeoutMs] and bit more safety.
