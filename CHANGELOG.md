@@ -32,6 +32,9 @@
   signature through full reflection: 0.5–2 s on first use. Coroutine names and guardian
   errors now show the lambda's class name, which also points at its source; so do lambdas
   captured by an intent and listed in its debug label.
+- **Android apps minified with R8 build.** R8 failed with `Missing class javax.annotation.concurrent.ThreadSafe`:
+  `@ThreadSafe` and `@NotThreadSafe` in `kt.fluxo.core.annotation` are now ordinary annotations, no longer aliases
+  of classes the library does not ship.
 - **`fluxo-core` exposes kotlinx-coroutines (1.11.0) as an API dependency.** Its public
   types (`Store` is a `StateFlow` and `CoroutineScope`) come from coroutines, which consumers
   previously had to declare themselves or fail with `Unresolved reference 'kotlinx'`.

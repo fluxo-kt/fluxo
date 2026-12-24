@@ -9,10 +9,10 @@ package kt.fluxo.core.annotation
  * @see javax.annotation.concurrent.NotThreadSafe
  * @see ThreadSafe
  */
+// NEVER a typealias to `javax.annotation.concurrent` on the JVM: consumers do not have that class,
+// and R8 fails every minified Android app over the missing reference.
 @MustBeDocumented
-@OptionalExpectation
-@OptIn(ExperimentalMultiplatform::class)
 @Retention(AnnotationRetention.BINARY)
 @Target(AnnotationTarget.CLASS)
 @Suppress("KDocUnresolvedReference", "GrazieInspection")
-public expect annotation class NotThreadSafe()
+public annotation class NotThreadSafe
