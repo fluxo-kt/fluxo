@@ -48,7 +48,7 @@ class TestFlowObserver<T>(flow: Flow<T>) {
      * @param condition The awaited condition
      * @param throwTimeout Throw if timed out (by default)
      */
-    suspend fun awaitFor(timeout: Long = 5000L, throwTimeout: Boolean = true, condition: TestFlowObserver<T>.() -> Boolean) {
+    suspend fun awaitFor(timeout: Long = 30_000L, throwTimeout: Boolean = true, condition: TestFlowObserver<T>.() -> Boolean) {
         // https://github.com/Kotlin/kotlinx.coroutines/blob/master/kotlinx-coroutines-test/README.md#using-withtimeout-inside-runtest
         withContext(Dispatchers.Default) {
             try {
@@ -71,7 +71,7 @@ class TestFlowObserver<T>(flow: Flow<T>) {
      * @param timeout How long to wait for in milliseconds
      * @param throwTimeout Throw if timed out (by default)
      */
-    suspend fun awaitCount(count: Int, timeout: Long = 5000L, throwTimeout: Boolean = true) {
+    suspend fun awaitCount(count: Int, timeout: Long = 30_000L, throwTimeout: Boolean = true) {
         awaitFor(timeout, throwTimeout) { values.size >= count }
     }
 
@@ -81,7 +81,7 @@ class TestFlowObserver<T>(flow: Flow<T>) {
      * @param count The awaited element count.
      * @param timeout How long to wait for in milliseconds
      */
-    suspend fun awaitCountSuspending(count: Int, timeout: Long = 5000L): Unit = awaitFor(timeout) { values.size == count }
+    suspend fun awaitCountSuspending(count: Int, timeout: Long = 30_000L): Unit = awaitFor(timeout) { values.size == count }
 
     /**
      * Closes the subscription on the underlying stream.

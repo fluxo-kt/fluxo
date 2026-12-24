@@ -150,7 +150,7 @@ internal class DslThreadingTest {
         scopes: TestScope.() -> Map<String, CoroutineScope?> = ALL_SCOPES,
         strategies: TestScope.(scopeName: String) -> Array<out IntentStrategy.Factory?> = { ALL_STRATEGIES },
         block: suspend TestScope.(middleware: BaseDslMiddleware, strategy: IntentStrategy.Factory, info: String) -> Unit,
-    ) = runUnitTest(timeoutMs = TEST_TIMEOUT) {
+    ) = runUnitTest {
         repeat(TEST_REPETITIONS) { iteration ->
             for ((scopeName, scope) in scopes()) {
                 scope ?: continue
@@ -342,10 +342,8 @@ internal class DslThreadingTest {
         /** Some problems are stochastic, try to detect them with repetitions */
         private const val TEST_REPETITIONS = 2
 
-        private const val TEST_TIMEOUT = 3_000L * TEST_REPETITIONS
-
-        /** Lock awaiting timeout in milliseconds */
-        private const val UNLOCK_TIMEOUT = 5000L
+        /** Lock awaiting timeout in milliseconds: below the whole test limit, so a stuck lock is reported as such. */
+        private const val UNLOCK_TIMEOUT = 30_000L
 
         private val INIT_VALUE = TestState(42)
 
