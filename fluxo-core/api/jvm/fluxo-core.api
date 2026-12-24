@@ -103,6 +103,12 @@ public abstract interface class kt/fluxo/core/StoreSE : kt/fluxo/core/Store {
 public abstract interface annotation class kt/fluxo/core/annotation/FluxoDsl : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class kt/fluxo/core/annotation/NotThreadSafe : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class kt/fluxo/core/annotation/ThreadSafe : java/lang/annotation/Annotation {
+}
+
 public class kt/fluxo/core/data/GuaranteedEffect : java/io/Closeable {
 	public fun <init> (Ljava/lang/Object;)V
 	public fun close ()V
