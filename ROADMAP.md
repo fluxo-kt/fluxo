@@ -2,7 +2,8 @@
 
 ### Now, in this order
 
-* [ ] **Release 0.1.0.** Prepared; the tag waits for the maintainer (`RELEASING.md`). It needs neither Kotlin 2.5 nor a new
+* [ ] **Release 0.1.0.** The maintainer pushes `dev`, waits for green CI on that commit (it alone runs Linux and Windows), then tags
+  it (`RELEASING.md`). It needs neither Kotlin 2.5 nor a new
   fluxo-kmp-conf. Releasing before the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later
   release removes them.
 

@@ -50,7 +50,8 @@ Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `READ
    `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z (YYYY-MM-DD)`. In `README.md`, name `X.Y.Z` in the install
    instructions; the first release also replaces their snapshot section, whose repository a release does not need.
 2. Commit all three (`build(release): X.Y.Z`).
-3. Push a matching tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. Push the branch and wait for green CI on that exact commit: only CI runs the Linux and Windows builds.
+4. Push a matching tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 `.github/workflows/release.yml` (trigger `tags: v*`) then:
 
