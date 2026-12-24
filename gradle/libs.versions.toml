@@ -42,12 +42,12 @@ ksp = "2.3.16"
 # Dokka is a documentation engine for Kotlin/Java
 # https://github.com/Kotlin/dokka/releases (newer 2.3.x builds are Beta: stable only)
 # https://mvnrepository.com/artifact/org.jetbrains.dokka/dokka-gradle-plugin?repo=space-kotlin-dokka-dev
-dokka = "2.3.0"
+dokka = "2.3.1"
 
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 # https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-coroutines-core
 coroutines = "1.11.0"
-kotlinx-browser = "0.5.0"
+kotlinx-browser = "0.6.1"
 
 # Android Plugin for Gradle.
 # https://maven.google.com/web/index.html#com.android.tools.build:gradle
@@ -99,9 +99,9 @@ mvikotlin = "4.4.0"                 # https://mvnrepository.com/artifact/com.ark
 orbit = "12.0.1"                    # https://mvnrepository.com/artifact/org.orbit-mvi/orbit-core
 reduktor = "0.4"                    # https://github.com/g000sha256/reduktor/tags (frozen upstream; kept as historical benchmark baseline)
 reduxkotlin = "0.6.2"               # https://mvnrepository.com/artifact/org.reduxkotlin/redux-kotlin-threadsafe
-respawnFlowMVI = "3.2.1"            # https://mvnrepository.com/artifact/pro.respawn.flowmvi/core
+respawnFlowMVI = "3.4.0"            # https://mvnrepository.com/artifact/pro.respawn.flowmvi/core
 tinderStateMachine = "0.3.0"        # https://github.com/Tinder/StateMachine/releases (no release since 0.3.0 in 2021; frozen as comparison baseline)
-visualfsm = "4.1.0"                 # https://mvnrepository.com/artifact/ru.kontur.mobile.visualfsm/visualfsm-core (4.x wires transitions through KSP-generated factories; its KSP processor is Java 21 bytecode and loads in the Gradle daemon, hence the JDK 25 daemon)
+visualfsm = "4.2.1"                 # https://mvnrepository.com/artifact/ru.kontur.mobile.visualfsm/visualfsm-core (4.x wires transitions through KSP-generated factories; its KSP processor is Java 21 bytecode and loads in the Gradle daemon, hence the JDK 25 daemon)
 
 
 [libraries]
@@ -113,7 +113,7 @@ kotlin-stdlib-js = { module = "org.jetbrains.kotlin:kotlin-stdlib-js", version.r
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
 # https://github.com/Kotlin/kotlinx-datetime/tags
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.8.0" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.9.1" }
 
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -153,7 +153,7 @@ rxjava2 = { module = "io.reactivex.rxjava2:rxjava", version.strictly = "2.2.21" 
 
 # Plugins bring 2.15.3 (GHSA-cxp5-3px4-pw24: <= 2.18.10).
 # https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version = "2.23.0" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version = "2.23.1" }
 # Plugins bring 1.80.2 (GHSA-9pwp-9qqc-pr26: < 1.85; bcpkix GHSA-wg6q-6289-32hp: < 1.84).
 # https://mvnrepository.com/artifact/org.bouncycastle/bcprov-jdk18on
 bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
@@ -161,20 +161,20 @@ bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycast
 bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 # AGP lint/sdk-common bring commons-lang3, httpclient, jdom2 and jose4j; sigstore-java brings httpclient5/httpcore5;
 # KGP's swift-export tooling brings opentelemetry-api.
-commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.21.0" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.22.0" }
 httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
-httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version = "5.6.5" }
-httpcore5 = { module = "org.apache.httpcomponents.core5:httpcore5", version = "5.4.4" }
-httpcore5-h2 = { module = "org.apache.httpcomponents.core5:httpcore5-h2", version = "5.4.4" }
+httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version = "5.7" }
+httpcore5 = { module = "org.apache.httpcomponents.core5:httpcore5", version = "5.5.1" }
+httpcore5-h2 = { module = "org.apache.httpcomponents.core5:httpcore5-h2", version = "5.5.1" }
 jdom2 = { module = "org.jdom:jdom2", version = "2.0.6.1" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version = "0.9.7" }
-opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.68.0" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.1" }
 # Plugins bring 2.3.32 (GHSA-27j2-h3m2-8237: <= 2.3.34).
 # https://mvnrepository.com/artifact/org.freemarker/freemarker
 freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
 # Dokka 2.2.0's HTML generator brings jsoup 1.16.1 (GHSA-65r4-943x-97jj: < 1.23.2).
 # https://mvnrepository.com/artifact/org.jsoup/jsoup
-jsoup = { module = "org.jsoup:jsoup", version = "1.23.2" }
+jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
 
 # Benchmark comparison libraries (benchmarks/jmh only). Declared here, not as "group:artifact:" + version strings in
 # the build script, because Dependabot reads a catalog version only through a library or plugin entry.
@@ -275,7 +275,7 @@ deps-versions = { id = "com.github.ben-manes.versions", version = "0.67.0" }
 # harness composite applies this explicitly via its own DSL.
 # https://github.com/autonomousapps/dependency-analysis-android-gradle-plugin/tags
 # https://mvnrepository.com/artifact/com.autonomousapps/dependency-analysis-gradle-plugin
-deps-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.19.2" }
+deps-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }
 
 # Plugin that guards against unintentional dependency changes
 # https://github.com/dropbox/dependency-guard/releases
@@ -287,4 +287,4 @@ task-tree = { id = "com.dorongold.task-tree", version = "4.0.2" }
 
 # JMH benchmarking for Gradle
 # https://github.com/melix/jmh-gradle-plugin/releases
-jmh = { id = "me.champeau.jmh", version = "0.7.3" }
+jmh = { id = "me.champeau.jmh", version = "0.7.4" }
