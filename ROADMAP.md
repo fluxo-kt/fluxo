@@ -2,10 +2,9 @@
 
 ### Now, in this order
 
-* [ ] **Prepare the first release, 0.1.0.** It needs neither Kotlin 2.5 nor a new fluxo-kmp-conf. Check
-  `CHANGELOG.md` against the version catalog, then publish to a scratch Maven repository and build a sample app for each platform
-  family from it (no local project consumes fluxo-core yet). The tag itself waits for the maintainer. Releasing before
-  the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later release removes them.
+* [ ] **Release 0.1.0.** Prepared; the tag waits for the maintainer (`RELEASING.md`). It needs neither Kotlin 2.5 nor a new
+  fluxo-kmp-conf. Releasing before the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later
+  release removes them.
 
 ### Blocked until the next fluxo-kmp-conf release
 
