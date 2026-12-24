@@ -230,9 +230,12 @@ val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.versio
 allprojects {
     // `dependencyGuard` declares its whole project directory as output, and Spotless reads that directory, nested modules
     // included. With no order between them Gradle fails Spotless ("uses this output of task") whenever one build runs
-    // both, as `check` does.
-    val dependencyGuardTasks = allprojects.map { p -> p.tasks.named { it == "dependencyGuard" || it == "dependencyGuardBaseline" } }
-    tasks.named { it.startsWith("spotless") }.configureEach { mustRunAfter(dependencyGuardTasks) }
+    // both, as `check` does. The Swift package tasks that Kotlin adds on macOS overlap the same way, but there the failure
+    // reads "Current thread does not hold the state lock", because Gradle evaluates their `onlyIf` from the wrong project.
+    val tasksWritingWhereSpotlessReads = allprojects.map { p ->
+        p.tasks.named { it.startsWith("dependencyGuard") || "UmbrellaPackageIdentifier" in it }
+    }
+    tasks.named { it.startsWith("spotless") }.configureEach { mustRunAfter(tasksWritingWhereSpotlessReads) }
 
     configurations.configureEach {
         resolutionStrategy.eachDependency {
