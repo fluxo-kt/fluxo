@@ -35,8 +35,8 @@ tab_width = 4
 
 [*.{kt,kts}]
 # Not `ktlint_official`, and no `ktlint_standard = enabled`: they force on rules this style leaves out.
-# Gradle keeps the old values of this file in its configuration cache: after an edit, run Spotless with
-# `--no-configuration-cache`.
+# Gradle's configuration cache and ktlint inside the Gradle daemon both keep the old values of this file: after an
+# edit, run Spotless once with `--no-configuration-cache --no-daemon` (needed up to fluxo-kmp-conf 0.23.1).
 ktlint_code_style = intellij_idea
 # These re-indent or re-wrap correct code for no gain.
 ktlint_standard_argument-list-wrapping = disabled
