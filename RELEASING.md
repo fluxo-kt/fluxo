@@ -47,8 +47,9 @@ Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `READ
 ### Releases — on a `vX.Y.Z` tag push
 
 1. Set a non-snapshot `version` in `gradle/libs.versions.toml` (`version = "X.Y.Z"`), and rename
-   `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z (YYYY-MM-DD)`.
-2. Commit both (`build(release): X.Y.Z`).
+   `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z (YYYY-MM-DD)`. In `README.md`, name `X.Y.Z` in the install
+   instructions; the first release also replaces their snapshot section, whose repository a release does not need.
+2. Commit all three (`build(release): X.Y.Z`).
 3. Push a matching tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 `.github/workflows/release.yml` (trigger `tags: v*`) then:
@@ -65,18 +66,19 @@ Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `READ
   scopes × JSON + XML) and Sigstore bundles (`*.sigstore.json`) as GitHub Release assets
   on the `v*` tag.
 
-> **One-shot.** A tag/publish is not re-runnable against the same version. If the Central Portal
-> deployment stalls in a `VALIDATED` (not `PUBLISHED`) state, finish it with the manual **Publish**
-> button in the Central Portal UI. To redo a failed release, bump to the next version and re-tag.
+> **A published version is final; a failed run is not.** Rerun the failed workflow on the same tag: it skips Central when
+> the version is already there and still attaches the release assets. If the Central Portal deployment stalls in a
+> `VALIDATED` (not `PUBLISHED`) state, finish it with the manual **Publish** button in the Central Portal UI, then rerun.
+> Bump to the next version only to change what Central already serves.
 
 ## Manual
 
-For a local end-to-end dry run without pushing anything:
+Before every tag, publish the candidate to a scratch repository and build consumers from it; nothing is uploaded
+(AGENTS.md, "Before tagging ANY release", lists what to build):
 
 ```bash
-# Stage signed (or snapshot) artifacts into the local Maven repo — no upload:
-./gradlew publishToMavenCentralLocal       # ~/.m2/repository
-# Provide creds/signing the same way CI does, via ORG_GRADLE_PROJECT_* env vars.
+# NEVER the real ~/.m2: other builds on the machine would pick the candidate up.
+RELEASE=true ./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch directory>
 ```
 
 `publishAndReleaseToMavenCentral` is the upload-and-promote task the release workflow runs; prefer
