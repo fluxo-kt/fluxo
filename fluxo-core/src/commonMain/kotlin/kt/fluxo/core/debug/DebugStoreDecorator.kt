@@ -11,9 +11,8 @@ import kt.fluxo.core.factory.StoreDecoratorBase
  * @see debugIntentWrapper
  */
 @ExperimentalFluxoApi
-internal class DebugStoreDecorator<Intent, State, SideEffect : Any>(
-    store: StoreDecorator<Intent, State, SideEffect>,
-) : StoreDecoratorBase<Intent, State, SideEffect>(store) {
+internal class DebugStoreDecorator<Intent, State, SideEffect : Any>(store: StoreDecorator<Intent, State, SideEffect>) :
+    StoreDecoratorBase<Intent, State, SideEffect>(store) {
     override suspend fun emit(value: Intent) = super.emit(debugIntentWrapper(value))
 
     override fun send(intent: Intent) = super.send(debugIntentWrapper(intent))

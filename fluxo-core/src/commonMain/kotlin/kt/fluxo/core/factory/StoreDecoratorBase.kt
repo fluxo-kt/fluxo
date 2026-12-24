@@ -18,15 +18,15 @@ import kotlin.coroutines.CoroutineContext
  * @TODO All basic tests with this wrapper used
  */
 @ExperimentalFluxoApi
-@Suppress("UnnecessaryAbstractClass", "TooManyFunctions")
-public abstract class StoreDecoratorBase<Intent, State, SideEffect : Any>(
-    private val store: StoreDecorator<Intent, State, SideEffect>,
-) : StoreDecorator<Intent, State, SideEffect> {
+@Suppress("AbstractClassCanBeConcreteClass", "TooManyFunctions")
+public abstract class StoreDecoratorBase<Intent, State, SideEffect : Any>(private val store: StoreDecorator<Intent, State, SideEffect>) :
+    StoreDecorator<Intent, State, SideEffect> {
 
     // Delegate manually instead of using the kotlin `by` automation to reduce the public API surface.
 
     override var value: State
         @CallSuper get() = store.value
+
         @CallSuper set(value) {
             store.value = value
         }

@@ -198,8 +198,6 @@ class JobTest {
         Job(coroutineContext[Job]).cancel()
     }
 
-    private fun CoroutineScope.launchWithJob(
-        job: Job,
-        block: suspend CoroutineScope.() -> Unit,
-    ): Job = CoroutineScope(coroutineContext + job).launch(block = block)
+    private fun CoroutineScope.launchWithJob(job: Job, block: suspend CoroutineScope.() -> Unit): Job =
+        CoroutineScope(coroutineContext + job).launch(block = block)
 }

@@ -54,7 +54,8 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
     initialState: State,
     private val intentHandler: IntentHandler<Intent, State, SideEffect>,
     conf: FluxoSettings<Intent, State, SideEffect>,
-) : AbstractCoroutineContextElement(CoroutineExceptionHandler), CoroutineExceptionHandler,
+) : AbstractCoroutineContextElement(CoroutineExceptionHandler),
+    CoroutineExceptionHandler,
     StoreDecorator<Intent, State, SideEffect>,
     IntentStrategyScope<Intent, State> {
 
@@ -164,7 +165,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
                 // Only one resending per moment to protect from the recursion.
                 if (coroutineContext.isActive && seResendLock.tryLock()) {
                     try {
-                        @Suppress("UNINITIALIZED_VARIABLE")
+                        @Suppress("UNINITIALIZED_VARIABLE", "UnsafeCallOnNullableType")
                         resent = sideEffectChannel!!.trySend(it).isSuccess
                     } catch (_: Throwable) {
                     } finally {
@@ -270,6 +271,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
     override suspend fun onBootstrap(bootstrapper: Bootstrapper<Intent, State, SideEffect>) {
         val guardedScope: StoreScope<Intent, State, SideEffect>? = when {
             !debugChecks -> null
+
             else -> GuardedStoreDecorator(
                 guardian = IntentStrategyGuardian(
                     parallelProcessing = intentStrategy.parallelProcessing,
@@ -317,14 +319,14 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
         // TODO: Move the intent filter before queing or completely replace with decorators?
 
         // Apply an intent filter before processing, if defined
-        intentFilter?.also { accept ->
-            if (!accept(value, intent)) {
-                return
-            }
+        val accept = intentFilter
+        if (accept != null && !accept(value, intent)) {
+            return
         }
 
         val guardedScope: StoreScope<Intent, State, SideEffect>? = when {
             !debugChecks -> null
+
             else -> GuardedStoreDecorator(
                 guardian = IntentStrategyGuardian(
                     parallelProcessing = intentStrategy.parallelProcessing,
@@ -371,10 +373,8 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
 
     override fun compareAndSet(expect: State, update: State): Boolean {
         if (mutableState.compareAndSet(expect, update)) {
-            /**
-             * If both [expect] and [update] are equal to the current [value], [compareAndSet] returns true,
-             * but doesn't actually change the stored reference!
-             */
+            // If both `expect` and `update` are equal to the current value, `compareAndSet` returns true,
+            // but doesn't actually change the stored reference!
             if (expect != update) {
                 expect.closeSafely()
             } else if (expect !== update) {
@@ -471,6 +471,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
             val wasRestarted = prevSj != null
             val coroutineContext = when {
                 !debugChecks -> context
+
                 else -> {
                     val parent = currentCoroutineContext()[CoroutineName]?.name
                     val name = if (parent != null) "$parent => SideJob $key" else "$F[$name SideJob $key]"
@@ -549,7 +550,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
      * @throws IllegalStateException when invoked while [coroutineContext] still active.
      */
     @OptIn(InternalCoroutinesApi::class)
-    private val cancellationCause get() = coroutineContext[Job]!!.getCancellationException()
+    private val cancellationCause get() = checkNotNull(coroutineContext[Job]).getCancellationException()
 
     /**
      * Called on the shutdown for any reason.
@@ -569,7 +570,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
 
         // Close and clear state & side effects machinery.
         value.closeSafely(cause)
-        (sideEffectFlowField as? MutableSharedFlow)?.apply {
+        (sideEffectFlowField as? MutableSharedFlow)?.run {
             val replayCache = replayCache
             @OptIn(ExperimentalCoroutinesApi::class)
             resetReplayCache()

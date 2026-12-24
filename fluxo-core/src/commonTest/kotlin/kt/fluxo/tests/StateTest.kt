@@ -87,10 +87,7 @@ internal class StateTest : CoroutineScopeAwareTest() {
 
     private data class TestState(val id: Int = Random.nextInt())
 
-    private inner class Middleware(
-        initialState: TestState,
-        scope: CoroutineScope = this.scope,
-    ) : ContainerHostS<TestState> {
+    private inner class Middleware(initialState: TestState, scope: CoroutineScope = this.scope) : ContainerHostS<TestState> {
         override val container = scope.container(initialState) {
             debugChecks = true
         }

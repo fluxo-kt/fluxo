@@ -162,17 +162,15 @@ internal class SideEffectTest {
 
     @Test
     fun disabled_side_effects() = runUnitTest {
-        for (strategy in BASIC_STRATEGIES + SideEffectStrategy.SHARE()) {
-            val container = container(Unit) {
-                // cover extra lines of code
-                name = ""
-                debugChecks = false
-            }
-            assertFailsWith<IllegalStateException> {
-                (container as Container<*, *>).sideEffectFlow
-            }
-            container.closeAndWait()
+        val container = container(Unit) {
+            // cover extra lines of code
+            name = ""
+            debugChecks = false
         }
+        assertFailsWith<IllegalStateException> {
+            (container as Container<*, *>).sideEffectFlow
+        }
+        container.closeAndWait()
     }
 
     private suspend fun Container<Unit, Int>.postSideEffect(value: Int) = send(intent = {
@@ -221,10 +219,12 @@ internal class SideEffectTest {
         }
 
         var hasCloses = false
+
+        @Suppress("ObjectLiteralToLambda") // Closeable is a functional interface only on JVM.
         val closeable = object : Closeable {
             override fun close() {
                 if (hasCloses) {
-                    throw IllegalStateException()
+                    error("Closed twice")
                 }
                 hasCloses = true
             }

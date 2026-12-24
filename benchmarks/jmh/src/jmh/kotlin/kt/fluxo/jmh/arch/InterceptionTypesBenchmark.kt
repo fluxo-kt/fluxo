@@ -82,12 +82,4 @@ open class InterceptionTypesBenchmark {
 
     @Benchmark
     fun decorator_interception__creations(bh: Blackhole) = bh.consume(DecoratorInterception.test(creations = 3000, interceptions = 10))
-
-
-    /**
-     * **Event stream as in Ballast.**
-     *
-     * * Allows to observe, but not intercept.
-     * * Requires additional reactive machinery.
-     */
 }

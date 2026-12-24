@@ -1,4 +1,5 @@
 @file:Suppress(
+    "InjectDispatcher",
     "INVISIBLE_MEMBER",
     "INVISIBLE_REFERENCE",
     "KotlinRedundantDiagnosticSuppress",
@@ -18,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kt.fluxo.common.annotation.ExperimentalFluxoApi
-import kotlin.internal.InlineOnly
+import kt.fluxo.common.annotation.FluxoJsExport
 import kt.fluxo.core.annotation.FluxoDsl
 import kt.fluxo.core.annotation.NotThreadSafe
 import kt.fluxo.core.debug.DEBUG
@@ -27,7 +28,7 @@ import kt.fluxo.core.internal.IntentStrategyGuardian
 import kt.fluxo.core.internal.RunningSideJob.Companion.BOOTSTRAPPER_SIDE_JOB
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
-import kt.fluxo.common.annotation.FluxoJsExport
+import kotlin.internal.InlineOnly
 import kotlin.js.JsName
 import kotlin.jvm.JvmField
 import kotlin.jvm.JvmName

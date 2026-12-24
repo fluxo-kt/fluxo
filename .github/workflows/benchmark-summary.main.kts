@@ -94,8 +94,10 @@ try {
                     isReverse -> byMode.value.sortedByDescending { it.score }
                     else -> byMode.value.sortedBy { it.score }
                 }
-                val best = (results.firstOrNull { !it.name.contains("naive", ignoreCase = true) }
-                    ?: results.first()).score
+                val best = (
+                    results.firstOrNull { !it.name.contains("naive", ignoreCase = true) }
+                        ?: results.first()
+                    ).score
                 for (r in results) {
                     r.percent = r.score / best * bd100 - bd100
                 }
@@ -155,15 +157,17 @@ try {
 
             if (isCI) {
                 println(mdTitles0.joinToString(" | ", "| ", " |"))
-                println(mdTitles0.joinToString("|", "|", "|") { title ->
-                    val dashes = "-".repeat(title.length)
-                    // GFM cols sort
-                    when (title) {
-                        in leftAlign -> "-$dashes-"
-                        in centerAlign -> ":$dashes:"
-                        else -> "-$dashes:" // right align
-                    }
-                })
+                println(
+                    mdTitles0.joinToString("|", "|", "|") { title ->
+                        val dashes = "-".repeat(title.length)
+                        // GFM cols sort
+                        when (title) {
+                            in leftAlign -> "-$dashes-"
+                            in centerAlign -> ":$dashes:"
+                            else -> "-$dashes:" // right align
+                        }
+                    },
+                )
             } else {
                 println()
             }
@@ -266,9 +270,7 @@ try {
 }
 
 
-fun Int.enPlural(one: String, other: String): String {
-    return (if (this == 1) one else other).format(this)
-}
+fun Int.enPlural(one: String, other: String): String = (if (this == 1) one else other).format(this)
 
 
 // Fluxo regression gate: bytes allocated per operation (`:gc.alloc.rate.norm`) by this run's Fluxo rows, against the
@@ -282,76 +284,86 @@ fun Int.enPlural(one: String, other: String): String {
 // Why a reference build in the same job, not stored numbers: allocation shifts with the JDK and the coroutines version,
 // so a stored number goes stale on every toolchain bump, while both sides of a same-job comparison move together.
 // Enabled by JMH_REFERENCE_CHECK=1 (benchmark.yml), so local runs only print the table above.
-if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "true")) run check@ {
-    try {
-        data class Row(val benchmark: String, val mode: String, val score: BigDecimal, val error: BigDecimal)
+if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "true")) {
+    run check@{
+        try {
+            data class Row(val benchmark: String, val mode: String, val score: BigDecimal, val error: BigDecimal)
 
-        // Columns: Benchmark Mode [Cnt] Score [± Error] Units. Cnt and Error are absent for a single measurement.
-        fun File.rows(): List<Row> = readText().lineSequence().drop(1).mapNotNull { line ->
-            val parts = line.trim().replace(',', '.').split(splitRegex) // Comma decimals: see the table parser above.
-            if (parts.size < 4) return@mapNotNull null
-            val errorAt = parts.indexOfFirst { it.startsWith('±') || it.startsWith('�') }
-            val scoreAt = if (errorAt > 0) errorAt - 1 else parts.size - 2
-            val score = parts[scoreAt].toBigDecimalOrNull() ?: return@mapNotNull null
-            // JMH right-aligns the error, so after a padded '±' it arrives as the next token.
-            val errorText = if (errorAt > 0) parts[errorAt].drop(1).trim().ifEmpty { parts.getOrElse(errorAt + 1) { "" } } else ""
-            val error = errorText.toBigDecimalOrNull() ?: BigDecimal.ZERO
-            Row(parts[0], parts[1].lowercase(Locale.US), score, error)
-        }.toList()
+            // Columns: Benchmark Mode [Cnt] Score [± Error] Units. Cnt and Error are absent for a single measurement.
+            fun File.rows(): List<Row> = readText().lineSequence().drop(1).mapNotNull { line ->
+                val parts = line.trim().replace(',', '.').split(splitRegex) // Comma decimals: see the table parser above.
+                if (parts.size < 4) return@mapNotNull null
+                val errorAt = parts.indexOfFirst { it.startsWith('±') || it.startsWith('�') }
+                val scoreAt = if (errorAt > 0) errorAt - 1 else parts.size - 2
+                val score = parts[scoreAt].toBigDecimalOrNull() ?: return@mapNotNull null
+                // JMH right-aligns the error, so after a padded '±' it arrives as the next token.
+                val errorText = if (errorAt > 0) parts[errorAt].drop(1).trim().ifEmpty { parts.getOrElse(errorAt + 1) { "" } } else ""
+                val error = errorText.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                Row(parts[0], parts[1].lowercase(Locale.US), score, error)
+            }.toList()
 
-        val dir = "benchmarks/jmh/build/results/jmh"
-        val referenceFile = File("$dir/results-reference.txt")
-        if (!referenceFile.exists()) {
-            System.err.println("[reference-check] no ${referenceFile.path}: the reference run did not complete (see its step log)")
-            System.exit(1)
-        }
-        val alloc = ":gc.alloc.rate.norm"
-        val reference = referenceFile.rows().filter { it.benchmark.endsWith(alloc) }.associateBy { it.benchmark to it.mode }
-        val current = File("$dir/results.txt").rows().filter { it.benchmark.endsWith(alloc) }
+            val dir = "benchmarks/jmh/build/results/jmh"
+            val referenceFile = File("$dir/results-reference.txt")
+            if (!referenceFile.exists()) {
+                System.err.println("[reference-check] no ${referenceFile.path}: the reference run did not complete (see its step log)")
+                System.exit(1)
+            }
+            val alloc = ":gc.alloc.rate.norm"
+            val reference = referenceFile.rows().filter { it.benchmark.endsWith(alloc) }.associateBy { it.benchmark to it.mode }
+            val current = File("$dir/results.txt").rows().filter { it.benchmark.endsWith(alloc) }
 
-        val bd100 = BigDecimal(100)
-        // Compares means and ignores the error column. 1 % is far below an added object per intent.
-        val tolerance = BigDecimal("0.01")
-        data class Verdict(val row: Row, val ref: Row, val passes: Boolean, val note: String)
-        val verdicts = current.mapNotNull { c ->
-            val r = reference[c.benchmark to c.mode] ?: return@mapNotNull null
-            val delta = c.score - r.score
-            val deltaPct = if (r.score.signum() != 0) delta.divide(r.score, 6, RoundingMode.HALF_UP) else BigDecimal.ZERO
-            // One-sided: only more allocation fails; less is reported.
-            val passes = deltaPct <= tolerance
-            val pctStr = deltaPct.multiply(bd100).setScale(2, RoundingMode.HALF_UP)
-            Verdict(c, r, passes, "${if (delta.signum() > 0) "+" else ""}$pctStr%")
-        }
-        if (verdicts.isEmpty()) {
-            System.err.println("[reference-check] no rows match between results.txt (${current.size}) and ${referenceFile.name} (${reference.size}); refusing to pass silently")
-            System.exit(1)
-        }
+            val bd100 = BigDecimal(100)
+            // Compares means and ignores the error column. 1 % is far below an added object per intent.
+            val tolerance = BigDecimal("0.01")
+            data class Verdict(val row: Row, val ref: Row, val passes: Boolean, val note: String)
+            val verdicts = current.mapNotNull { c ->
+                val r = reference[c.benchmark to c.mode] ?: return@mapNotNull null
+                val delta = c.score - r.score
+                val deltaPct = if (r.score.signum() != 0) delta.divide(r.score, 6, RoundingMode.HALF_UP) else BigDecimal.ZERO
+                // One-sided: only more allocation fails; less is reported.
+                val passes = deltaPct <= tolerance
+                val pctStr = deltaPct.multiply(bd100).setScale(2, RoundingMode.HALF_UP)
+                Verdict(c, r, passes, "${if (delta.signum() > 0) "+" else ""}$pctStr%")
+            }
+            if (verdicts.isEmpty()) {
+                System.err.println(
+                    "[reference-check] no rows match between results.txt (${current.size}) and " +
+                        "${referenceFile.name} (${reference.size}); refusing to pass silently",
+                )
+                System.exit(1)
+            }
 
-        val failed = verdicts.filterNot { it.passes }
-        println()
-        println("### Fluxo allocation vs reference ${System.getenv("JMH_REFERENCE")?.take(10)} (${verdicts.size} compared, ${failed.size} above the limit)")
-        println()
-        println("| Benchmark | Mode | Current B/op | Reference B/op | Δ | Verdict |")
-        println("|-----------|:----:|-------------:|---------------:|--:|:-------:|")
-        for (v in verdicts) {
-            val name = v.row.benchmark.removeSuffix(alloc)
-            println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "⚠️"} |")
-        }
-        if (failed.isNotEmpty()) {
-            for (v in failed) System.err.println("::warning::[reference-check] ${v.row.benchmark} (${v.row.mode}): ${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}")
-            val explanation = "Rows marked ⚠️ allocate more than 1% above the reference in this run. Identical code also does this, so it is no " +
-                "verdict: repeat both commits several times with `-prof gc` and compare the levels each one reaches. If added allocation is " +
-                "confirmed and intended, move JMH_REFERENCE in benchmark.yml to this commit."
+            val failed = verdicts.filterNot { it.passes }
             println()
-            println(explanation)
-            System.err.println("[reference-check] $explanation")
-            return@check
+            val referenceCommit = System.getenv("JMH_REFERENCE")?.take(10)
+            println("### Fluxo allocation vs reference $referenceCommit (${verdicts.size} compared, ${failed.size} above the limit)")
+            println()
+            println("| Benchmark | Mode | Current B/op | Reference B/op | Δ | Verdict |")
+            println("|-----------|:----:|-------------:|---------------:|--:|:-------:|")
+            for (v in verdicts) {
+                val name = v.row.benchmark.removeSuffix(alloc)
+                println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "⚠️"} |")
+            }
+            if (failed.isNotEmpty()) {
+                for (v in failed) {
+                    val change = "${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}"
+                    System.err.println("::warning::[reference-check] ${v.row.benchmark} (${v.row.mode}): $change")
+                }
+                val explanation = "Rows marked ⚠️ allocate more than 1% above the reference in this run. Identical code " +
+                    "also does this, so it is no verdict: repeat both commits several times with `-prof gc` and compare " +
+                    "the levels each one reaches. If added allocation is " +
+                    "confirmed and intended, move JMH_REFERENCE in benchmark.yml to this commit."
+                println()
+                println(explanation)
+                System.err.println("[reference-check] $explanation")
+                return@check
+            }
+            System.err.println("[reference-check] all ${verdicts.size} rows within the gate")
+        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            System.err.println("[reference-check] unexpected error: $e")
+            @Suppress("PrintStackTrace")
+            e.printStackTrace(System.err)
+            System.exit(1)
         }
-        System.err.println("[reference-check] all ${verdicts.size} rows within the gate")
-    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-        System.err.println("[reference-check] unexpected error: $e")
-        @Suppress("PrintStackTrace")
-        e.printStackTrace(System.err)
-        System.exit(1)
     }
 }

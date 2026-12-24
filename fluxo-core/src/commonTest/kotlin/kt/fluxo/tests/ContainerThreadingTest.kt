@@ -41,13 +41,13 @@ internal class ContainerThreadingTest : CoroutineScopeAwareTest() {
         val testStateObserver = container.test()
         val expectedStates = mutableListOf(
             TestState(
-                emptyList()
-            )
+                emptyList(),
+            ),
         )
         for (i in 0 until ITEM_COUNT) {
             val value = (i % 3)
             expectedStates.add(
-                expectedStates.last().copy(ids = expectedStates.last().ids + (value + 1))
+                expectedStates.last().copy(ids = expectedStates.last().ids + (value + 1)),
             )
 
             when (value) {
@@ -73,14 +73,14 @@ internal class ContainerThreadingTest : CoroutineScopeAwareTest() {
         val testStateObserver = container.test()
         val expectedStates = mutableListOf(
             TestState(
-                emptyList()
-            )
+                emptyList(),
+            ),
         )
         coroutineScope {
             for (i in 0 until ITEM_COUNT) {
                 val value = (i % 3)
                 expectedStates.add(
-                    expectedStates.last().copy(ids = expectedStates.last().ids + (value + 1))
+                    expectedStates.last().copy(ids = expectedStates.last().ids + (value + 1)),
                 )
 
                 launch {

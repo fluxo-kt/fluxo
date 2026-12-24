@@ -24,7 +24,7 @@ internal object DecoratorInterception : InterceptionBase() {
         fun init(decorator: IntentHandler<I>)
     }
 
-    @Suppress("UnnecessaryAbstractClass")
+    @Suppress("AbstractClassCanBeConcreteClass")
     private abstract class IntentHandlerDecorator<I>(protected val actual: IntentHandler<I>) : IntentHandler<I> {
         override suspend fun intent(value: I) = actual.intent(value)
 

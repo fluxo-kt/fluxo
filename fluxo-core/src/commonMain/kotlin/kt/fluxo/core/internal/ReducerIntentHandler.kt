@@ -15,9 +15,8 @@ import kotlin.native.ObjCName
 /**
  * Wraps a [Reducer], making an [IntentHandler] from it.
  */
-internal class ReducerHandler<Intent, State, SideEffect : Any>(
-    private val reducer: Reducer<Intent, State>,
-) : IntentHandler<Intent, State, SideEffect> {
+internal class ReducerHandler<Intent, State, SideEffect : Any>(private val reducer: Reducer<Intent, State>) :
+    IntentHandler<Intent, State, SideEffect> {
 
     override suspend fun StoreScope<Intent, State, SideEffect>.handleIntent(intent: Intent) {
         updateState { state ->
@@ -35,6 +34,4 @@ internal class ReducerHandler<Intent, State, SideEffect : Any>(
 @JsName("ReducerIntentHandler")
 @ObjCName("ReducerIntentHandler")
 @Suppress("FunctionNaming", "FunctionName")
-internal fun <I, S, SE : Any> ReducerIntentHandler(reducer: Reducer<I, S>): IntentHandler<I, S, SE> {
-    return ReducerHandler(reducer)
-}
+internal fun <I, S, SE : Any> ReducerIntentHandler(reducer: Reducer<I, S>): IntentHandler<I, S, SE> = ReducerHandler(reducer)

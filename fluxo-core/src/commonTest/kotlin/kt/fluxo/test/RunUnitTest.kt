@@ -1,5 +1,3 @@
-@file:Suppress("Filename")
-
 package kt.fluxo.test
 
 import kotlinx.coroutines.CancellationException

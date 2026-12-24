@@ -30,6 +30,7 @@ import kotlin.jvm.JvmSynthetic
 @FluxoDsl
 @ThreadSafe
 @ExperimentalFluxoApi
+@Suppress("TooManyFunctions")
 public interface StoreScope<in Intent, State, SideEffect : Any> : StoreSE<Intent, State, SideEffect> {
 
     override var value: State
@@ -86,56 +87,36 @@ public interface StoreScope<in Intent, State, SideEffect : Any> : StoreSE<Intent
     ): Job = sideJob(DEFAULT_SIDE_JOB, EmptyCoroutineContext, CoroutineStart.DEFAULT, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        key: String,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(key, EmptyCoroutineContext, CoroutineStart.DEFAULT, null, block)
+    public suspend fun sideJob(key: String, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(key, EmptyCoroutineContext, CoroutineStart.DEFAULT, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        context: CoroutineContext,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(DEFAULT_SIDE_JOB, context, CoroutineStart.DEFAULT, null, block)
+    public suspend fun sideJob(context: CoroutineContext, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(DEFAULT_SIDE_JOB, context, CoroutineStart.DEFAULT, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        start: CoroutineStart,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(DEFAULT_SIDE_JOB, EmptyCoroutineContext, start, null, block)
+    public suspend fun sideJob(start: CoroutineStart, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(DEFAULT_SIDE_JOB, EmptyCoroutineContext, start, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        onError: ((error: Throwable) -> Unit)?,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(DEFAULT_SIDE_JOB, EmptyCoroutineContext, CoroutineStart.DEFAULT, onError, block)
+    public suspend fun sideJob(onError: ((error: Throwable) -> Unit)?, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(DEFAULT_SIDE_JOB, EmptyCoroutineContext, CoroutineStart.DEFAULT, onError, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        key: String,
-        context: CoroutineContext,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(key, context, CoroutineStart.DEFAULT, null, block)
+    public suspend fun sideJob(key: String, context: CoroutineContext, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(key, context, CoroutineStart.DEFAULT, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        key: String,
-        start: CoroutineStart,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(key, EmptyCoroutineContext, start, null, block)
+    public suspend fun sideJob(key: String, start: CoroutineStart, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(key, EmptyCoroutineContext, start, null, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        key: String,
-        onError: ((error: Throwable) -> Unit)?,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(key, EmptyCoroutineContext, CoroutineStart.DEFAULT, onError, block)
+    public suspend fun sideJob(key: String, onError: ((error: Throwable) -> Unit)?, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(key, EmptyCoroutineContext, CoroutineStart.DEFAULT, onError, block)
 
     @CallSuper
-    public suspend fun sideJob(
-        context: CoroutineContext,
-        start: CoroutineStart,
-        block: SideJob<Intent, State, SideEffect>,
-    ): Job = sideJob(DEFAULT_SIDE_JOB, context, start, null, block)
+    public suspend fun sideJob(context: CoroutineContext, start: CoroutineStart, block: SideJob<Intent, State, SideEffect>): Job =
+        sideJob(DEFAULT_SIDE_JOB, context, start, null, block)
 
     @CallSuper
     public suspend fun sideJob(

@@ -15,6 +15,7 @@ import kotlin.contracts.contract
  * With [parallelProcessing], it also catches lost updates: see [checkNoLostUpdate].
  */
 @InternalFluxoApi
+@Suppress("TooManyFunctions")
 internal class IntentStrategyGuardian(
     private val parallelProcessing: Boolean,
     private val isBootstrap: Boolean,
@@ -118,6 +119,7 @@ internal class IntentStrategyGuardian(
             }
             return when {
                 isBootstrap -> if (name.isNullOrEmpty()) "" else " ($name)"
+
                 else -> {
                     val label = debugIntentLabel(intent)
                     if (name.isNullOrEmpty()) " (intent=$label)" else " (intent=$label; $name)"

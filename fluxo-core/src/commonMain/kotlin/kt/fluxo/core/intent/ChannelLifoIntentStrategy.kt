@@ -38,15 +38,11 @@ import kotlin.coroutines.EmptyCoroutineContext
  * @see FifoIntentStrategy
  */
 @ExperimentalFluxoApi
-internal class ChannelLifoIntentStrategy(
-    private val ordered: Boolean,
-) : IntentStrategy.Factory {
+internal class ChannelLifoIntentStrategy(private val ordered: Boolean) : IntentStrategy.Factory {
 
     override fun toString() = "ChannelLifo(ordered=$ordered)"
 
-    override fun equals(other: Any?): Boolean {
-        return this === other || other is ChannelLifoIntentStrategy && ordered == other.ordered
-    }
+    override fun equals(other: Any?): Boolean = this === other || (other is ChannelLifoIntentStrategy && ordered == other.ordered)
 
     override fun hashCode(): Int = ordered.hashCode()
 
@@ -55,23 +51,19 @@ internal class ChannelLifoIntentStrategy(
         ChannelLifo(scope, ordered)
 
     @Suppress("JS_FAKE_NAME_CLASH")
-    private class ChannelLifo<Intent, State>(
-        scope: IntentStrategyScope<Intent, State>,
-        private val ordered: Boolean,
-    ) : ChannelBasedIntentStrategy<Intent, State>(
-        handler = scope,
-        resendUndelivered = false,
-        /** Signal if the next intent can start without waiting for the end of the earlier one, making the strategy parallel. */
-        parallelProcessing = !ordered,
-    ) {
-        override fun <Request> createQueue(onUndeliveredElement: ((Request) -> Unit)?): Channel<Request> {
-            return Channel(
-                capacity = Channel.CONFLATED,
-                /** In fact, it will work as [BufferOverflow.DROP_OLDEST] because of [Channel.CONFLATED] */
-                onBufferOverflow = BufferOverflow.SUSPEND,
-                onUndeliveredElement = onUndeliveredElement,
-            )
-        }
+    private class ChannelLifo<Intent, State>(scope: IntentStrategyScope<Intent, State>, private val ordered: Boolean) :
+        ChannelBasedIntentStrategy<Intent, State>(
+            handler = scope,
+            resendUndelivered = false,
+            // Without `ordered`, the next intent can start before the earlier one ends, which makes the strategy parallel.
+            parallelProcessing = !ordered,
+        ) {
+        override fun <Request> createQueue(onUndeliveredElement: ((Request) -> Unit)?): Channel<Request> = Channel(
+            capacity = Channel.CONFLATED,
+            // In fact, it works as BufferOverflow.DROP_OLDEST because of Channel.CONFLATED.
+            onBufferOverflow = BufferOverflow.SUSPEND,
+            onUndeliveredElement = onUndeliveredElement,
+        )
 
         /**
          * Reads all elements from the [requestsChannel], calls [executeIntent] for each [Intent] via [emit] method.

@@ -3,7 +3,6 @@
 package kt.fluxo.core.factory
 
 import kt.fluxo.common.annotation.ExperimentalFluxoApi
-import kotlin.internal.InlineOnly
 import kt.fluxo.core.Container
 import kt.fluxo.core.ContainerS
 import kt.fluxo.core.FluxoIntent
@@ -22,6 +21,7 @@ import kt.fluxo.core.internal.ReducerIntentHandler
 import kt.fluxo.core.store
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import kotlin.internal.InlineOnly
 import kotlin.internal.LowPriorityInOverloadResolution
 import kotlin.js.JsName
 import kotlin.jvm.JvmName
@@ -64,10 +64,7 @@ public abstract class StoreFactory {
 
         // Wrap in a special decorator to provide debug features
         if (DEBUG && settings.debugChecks) {
-            /**
-             * [DebugStoreDecorator] doesn't override anything internally,
-             * so avoid it for the [StoreDecorator.init] call.
-             */
+            // DebugStoreDecorator doesn't override anything internally, so avoid it for the `init` call.
             return DebugStoreDecorator(store)
         }
 

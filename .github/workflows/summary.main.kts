@@ -18,7 +18,7 @@ try {
             println("| Tracked | Total | Covered | Missed |")
             println("| ------- | ----- | ------- | ------ |")
 
-            /**
+            /*
             | First Header | Second Header |
             | ------------ | ------------- |
             | Content Cell | Content Cell  |
@@ -45,8 +45,13 @@ try {
 
                 println(
                     "| %s | %d | %.2f%% (%d) | %.2f%% (%d) |".format(
-                        type, total, covered / totalD * 100, covered, missed / totalD * 100, missed
-                    )
+                        type,
+                        total,
+                        covered / totalD * 100,
+                        covered,
+                        missed / totalD * 100,
+                        missed,
+                    ),
                 )
             }
         } else {
@@ -78,8 +83,8 @@ try {
 
             val status = total.attr("status").let {
                 when (it) {
-                    "FAILED" -> "&#10060; FAILED" // ❌
-                    "SUCCESS" -> "&#9989; SUCCESS" // ✅
+                    "FAILED" -> "&#10060; FAILED"
+                    "SUCCESS" -> "&#9989; SUCCESS"
                     "LINE" -> "SKIPPED"
                     else -> it
                 }

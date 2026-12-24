@@ -1,7 +1,7 @@
 package kt.fluxo.core.dsl
 
-import kt.fluxo.core.Container
 import kt.fluxo.common.annotation.FluxoJsExport
+import kt.fluxo.core.Container
 
 /**
  * Convenience typealias for a Fluxo [ContainerHost] setup with side effects off.

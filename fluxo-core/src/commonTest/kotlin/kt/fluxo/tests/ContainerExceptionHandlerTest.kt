@@ -37,7 +37,7 @@ class ContainerExceptionHandlerTest {
         var completionException by MutableStateFlow<Throwable?>(null)
         val job = Job()
         val container = container(initState) {
-            /** Override the scope job to turn off error propagation in [TestScope] */
+            // Override the scope job to turn off error propagation in TestScope.
             scope = CoroutineScope(job)
             onError { completionException = it }
             closeOnExceptions = true
@@ -93,12 +93,10 @@ class ContainerExceptionHandlerTest {
     }
 
     @Test
-    fun with_exception_handler_cancellation_exception_propagated_normally() =
-        checkCancellationPropagation(withExceptionHandler = true)
+    fun with_exception_handler_cancellation_exception_propagated_normally() = checkCancellationPropagation(withExceptionHandler = true)
 
     @Test
-    fun without_exception_handler_cancellation_exception_propagated_normally() =
-        checkCancellationPropagation(withExceptionHandler = false)
+    fun without_exception_handler_cancellation_exception_propagated_normally() = checkCancellationPropagation(withExceptionHandler = false)
 
     private fun checkCancellationPropagation(withExceptionHandler: Boolean) = runUnitTest {
         val container = backgroundScope.container<Unit, Nothing>(initialState = Unit) {

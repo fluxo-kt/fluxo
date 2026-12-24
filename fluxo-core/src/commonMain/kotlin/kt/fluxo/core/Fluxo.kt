@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.internal.InlineOnly
 import kt.fluxo.core.dsl.ContainerHost
 import kt.fluxo.core.dsl.StoreScope
 import kt.fluxo.core.factory.FluxoStoreFactory
@@ -21,6 +20,7 @@ import kt.fluxo.core.internal.FluxoIntentHandler
 import kt.fluxo.core.internal.ReducerIntentHandler
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import kotlin.internal.InlineOnly
 import kotlin.internal.LowPriorityInOverloadResolution
 import kotlin.js.JsName
 import kotlin.jvm.JvmName

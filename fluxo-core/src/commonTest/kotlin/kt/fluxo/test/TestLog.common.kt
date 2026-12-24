@@ -3,6 +3,7 @@ package kt.fluxo.test
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -28,7 +29,7 @@ fun testLog(message: Any?) {
 private val MAX_THREAD_INFO_LEN = if (KMM_PLATFORM == Platform.JVM) 52 else 4
 
 @Suppress("PrivatePropertyName")
-private val TIME_ZONE: TimeZone = TimeZone.currentSystemDefault()
+private val TIME_ZONE: TimeZone = TimeZoneContext.System.currentTimeZone()
 
 private fun String.atLeast(size: Int, placeholder: Char = '0'): String {
     if (length >= size) return this

@@ -7,13 +7,6 @@
   gate only warns. Find what switches a row between allocation levels (suspected: JIT escape analysis differing per
   fork; rival: the workload itself varies), then compare a value that is stable per commit. Done when identical code
   passes repeated runs and a planted allocation per intent fails; then make the gate fail the job again.
-* [ ] **Restore static analysis.** Detekt, Spotless and the harness lint setup are off:
-  fluxo-kmp-conf enables them only with `setupVerification = true`, which the root build never sets
-  (`enableSpotless = true` is inert without it). With the flag on, Spotless reformats a large share of the sources,
-  detekt reports several hundred findings (mostly fluxo-core common code). fluxo-kmp-conf 0.16+ applies detekt 2.x
-  (`dev.detekt`, alpha), which rejects 1.x keys in `detekt.yml` (`output-reports`, `style>UnusedPrivateMember`), so the
-  config must be migrated and the catalog `detekt` 1.x pin re-checked. Plan: migrate the config, one reformat commit,
-  fix real findings, baseline the rest with reasons.
 * [ ] **Prepare the first release, 0.1.0.** It needs neither Kotlin 2.5 nor a new fluxo-kmp-conf. Check
   `CHANGELOG.md` against the version catalog, then publish to a scratch Maven repository and build a sample app for each platform
   family from it (no local project consumes fluxo-core yet). The tag itself waits for the maintainer. Releasing before

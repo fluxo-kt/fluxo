@@ -6,14 +6,8 @@ config:
   validation: true
   warningsAsErrors: false
   checkExhaustiveness: false
-
-output-reports:
-  active: true
-  exclude:
-    - 'TxtOutputReport'
-    - 'XmlOutputReport'
-    - 'HtmlOutputReport'
-    - 'MdOutputReport'
+  # Its rule pack loads only in published modules, so the benchmarks reject the section otherwise.
+  excludes: ['libraries']
 
 console-reports:
   active: true
@@ -35,70 +29,35 @@ empty-blocks:
   EmptyFunctionBlock:
     ignoreOverridden: true
 
+libraries:
+  LibraryCodeMustSpecifyReturnType:
+    excludes: ['**/*Test*/**', '**/benchmarks/**']
+
+coroutines:
+  InjectDispatcher:
+    excludes: ['**/*Test*/**', '**/benchmarks/**']
+
 naming:
   FunctionNaming:
-    ignoreAnnotated: ['Composable']
+    excludes: ['**/*Test*/**', '**/benchmarks/**']
+  MatchingDeclarationName:
+    # `Name.common.kt` is this repo's way to name an `expect` file.
+    active: false
+  NoNameShadowing:
+    # Reports lambda receivers and nested `it` that read clearly.
+    active: false
 
 style:
+  # A work note is not a defect: it must never fail a build.
+  ForbiddenComment:
+    active: false
   LoopWithTooManyJumpStatements:
     maxJumpCount: 2
   MagicNumber:
     ignoreAnnotation: true
   MaxLineLength:
-    maxLineLength: 100
-  UnusedPrivateMember:
-    ignoreAnnotated: ['Preview']
+    active: false # Spotless checks it.
 
-formatting:
-  ArgumentListWrapping:
-    maxLineLength: 100
-  BlockCommentInitialStarAlignment:
-    active: true
-  CommentWrapping:
-    active: true
-  DiscouragedCommentLocation:
-    active: true
-  ImportOrdering:
-    active: true
-    autoCorrect: true
-    layout: '*'
-  Indentation:
-    active: false
-  FunKeywordSpacing:
-    active: true
-  FunctionReturnTypeSpacing:
-    active: true
-  FunctionSignature:
-    active: false
-    maxLineLength: 100
-  FunctionStartOfBodySpacing:
-    active: true
-  FunctionTypeReferenceSpacing:
-    active: true
-  KdocWrapping:
-    active: true
-  MaximumLineLength:
-    maxLineLength: 100
-  ModifierListSpacing:
-    active: true
-  NoConsecutiveBlankLines:
-    active: false
-  NullableTypeSpacing:
-    active: true
-  ParameterListWrapping:
-    maxLineLength: 100
-  SpacingBetweenDeclarationsWithAnnotations:
-    active: false
-  TrailingCommaOnCallSite:
-    active: false
-  TrailingCommaOnDeclarationSite:
-    active: true
-    autoCorrect: false
-  TypeArgumentListSpacing:
-    active: true
-  TypeParameterListSpacing:
-    active: true
-  UnnecessaryParenthesesBeforeTrailingLambda:
-    active: true
-  Wrapping:
-    active: false
+# Spotless owns formatting (.editorconfig); a second copy of the same rules here would need the same settings twice.
+ktlint:
+  active: false

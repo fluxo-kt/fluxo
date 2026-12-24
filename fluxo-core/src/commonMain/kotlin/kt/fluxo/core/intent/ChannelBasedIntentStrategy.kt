@@ -40,7 +40,8 @@ internal open class ChannelBasedIntentStrategy<Intent, State>(
     handler = handler,
     isLaunchNeeded = true,
     parallelProcessing = parallelProcessing,
-), FlowCollector<IntentRequest<Intent>> {
+),
+    FlowCollector<IntentRequest<Intent>> {
 
     @JvmField
     protected val requestsChannel: Channel<IntentRequest<Intent>>
@@ -90,13 +91,11 @@ internal open class ChannelBasedIntentStrategy<Intent, State>(
      * @see kotlinx.coroutines.channels.Channel
      */
     @JsName("createQueue")
-    protected open fun <Request> createQueue(onUndeliveredElement: ((Request) -> Unit)?): Channel<Request> {
-        return Channel(
-            capacity = Channel.UNLIMITED,
-            onBufferOverflow = BufferOverflow.SUSPEND,
-            onUndeliveredElement = onUndeliveredElement,
-        )
-    }
+    protected open fun <Request> createQueue(onUndeliveredElement: ((Request) -> Unit)?): Channel<Request> = Channel(
+        capacity = Channel.UNLIMITED,
+        onBufferOverflow = BufferOverflow.SUSPEND,
+        onUndeliveredElement = onUndeliveredElement,
+    )
 
 
     /**

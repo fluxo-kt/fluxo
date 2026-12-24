@@ -54,13 +54,15 @@ internal sealed class AddAction : Action<VisualFsmState>() {
 }
 
 @GenerateTransitionsFactory
-internal class IncrementFsmFeature : Feature<VisualFsmState, IncrementAction>(
-    initialState = VisualFsmState(),
-    transitionsFactory = GeneratedIncrementFsmFeatureTransitionsFactory(),
-)
+internal class IncrementFsmFeature :
+    Feature<VisualFsmState, IncrementAction>(
+        initialState = VisualFsmState(),
+        transitionsFactory = GeneratedIncrementFsmFeatureTransitionsFactory(),
+    )
 
 @GenerateTransitionsFactory
-internal class AddFsmFeature : Feature<VisualFsmState, AddAction>(
-    initialState = VisualFsmState(),
-    transitionsFactory = GeneratedAddFsmFeatureTransitionsFactory(),
-)
+internal class AddFsmFeature :
+    Feature<VisualFsmState, AddAction>(
+        initialState = VisualFsmState(),
+        transitionsFactory = GeneratedAddFsmFeatureTransitionsFactory(),
+    )

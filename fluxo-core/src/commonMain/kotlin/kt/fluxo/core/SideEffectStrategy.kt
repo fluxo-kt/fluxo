@@ -71,7 +71,7 @@ public sealed interface SideEffectStrategy {
         override fun toString(): String = "SHARE(replay=$replay)"
 
         /** @hide */
-        override fun equals(other: Any?): Boolean = this === other || other is SHARE && replay == other.replay
+        override fun equals(other: Any?): Boolean = this === other || (other is SHARE && replay == other.replay)
 
         /** @hide */
         override fun hashCode(): Int = replay

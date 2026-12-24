@@ -15,13 +15,11 @@ import money.vivid.elmslie.core.store.Store
 
 internal object ElmslieBenchmark {
 
-    private fun <Event : Any> createStore(reducer: StateReducer<Event, Int, Nothing, Nothing>): Store<Event, Nothing, Int> {
-        return ElmStore(
-            initialState = 0,
-            reducer = reducer,
-            actor = NoOpActor()
-        ).start()
-    }
+    private fun <Event : Any> createStore(reducer: StateReducer<Event, Int, Nothing, Nothing>): Store<Event, Nothing, Int> = ElmStore(
+        initialState = 0,
+        reducer = reducer,
+        actor = NoOpActor(),
+    ).start()
 
     fun elmReducerStaticIncrement(): Int {
         val store = createStore(object : StateReducer<IntentIncrement, Int, Nothing, Nothing>() {

@@ -86,6 +86,5 @@ class SubscriptionCountFlowTest {
     }
 
 
-    private fun <T> Flow<T>.refCount(subscribedCounter: MutableStateFlow<Int>): Flow<T> =
-        SubscriptionCountFlow(subscribedCounter, this)
+    private fun <T> Flow<T>.refCount(subscribedCounter: MutableStateFlow<Int>): Flow<T> = SubscriptionCountFlow(subscribedCounter, this)
 }

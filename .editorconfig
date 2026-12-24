@@ -29,15 +29,26 @@ insert_final_newline = false
 
 [*.{kt,kts,java,scala,groovy}]
 ij_java_names_count_to_use_import_on_demand = 9999
-max_line_length = 100
 indent_size = 4
 tab_width = 4
 
 
 [*.{kt,kts}]
-ktlint_code_style = ktlint_official
-ktlint_standard = enabled
-ktlint_experimental = enabled
+# Not `ktlint_official`, and no `ktlint_standard = enabled`: they force on rules this style leaves out.
+# Gradle keeps the old values of this file in its configuration cache: after an edit, run Spotless with
+# `--no-configuration-cache`.
+ktlint_code_style = intellij_idea
+# These re-indent or re-wrap correct code for no gain.
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_string-template-indent = disabled
 ktlint_standard_no-consecutive-blank-lines = disabled
 ktlint_standard_trailing-comma = disabled
 ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
@@ -73,7 +84,7 @@ ij_kotlin_field_annotation_wrap = split_into_lines
 ij_kotlin_finally_on_new_line = false
 ij_kotlin_if_rparen_on_new_line = false
 ij_kotlin_import_nested_classes = false
-ij_kotlin_imports_layout = unset
+ij_kotlin_imports_layout = *, java.**, javax.**, kotlin.**, ^
 ij_kotlin_insert_whitespaces_in_simple_one_line_method = true
 ij_kotlin_keep_blank_lines_before_right_brace = 0
 ij_kotlin_keep_blank_lines_in_code = 2

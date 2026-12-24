@@ -308,11 +308,20 @@ class FluxoResultTest {
     }
 
     private fun <T> packAsData(it: T) = listOf(
-        notLoaded(it), empty(it), cached(it), loading(it), success(it), failure(null, it),
+        notLoaded(it),
+        empty(it),
+        cached(it),
+        loading(it),
+        success(it),
+        failure(null, it),
     )
 
     private fun <T> packAsNotEmptyData(it: T) = listOf(
-        notLoaded(it), cached(it), loading(it), success(it), failure(null, it),
+        notLoaded(it),
+        cached(it),
+        loading(it),
+        success(it),
+        failure(null, it),
     )
 
 

@@ -60,9 +60,7 @@ class DebugIntentWrapperTest {
     }
 
 
-    private class CatchIntentStoreFactory(
-        private val delegate: StoreFactory = FluxoStoreFactory,
-    ) : StoreFactory() {
+    private class CatchIntentStoreFactory(private val delegate: StoreFactory = FluxoStoreFactory) : StoreFactory() {
 
         val lastIntent = MutableStateFlow<Any?>(null)
 
@@ -70,9 +68,8 @@ class DebugIntentWrapperTest {
             initialState: State,
             handler: IntentHandler<Intent, State, SideEffect>,
             settings: FluxoSettings<Intent, State, SideEffect>,
-        ): StoreDecorator<Intent, State, SideEffect> {
-            return CatchIntentStoreDecorator(lastIntent, delegate.createForDecoration(initialState, handler, settings))
-        }
+        ): StoreDecorator<Intent, State, SideEffect> =
+            CatchIntentStoreDecorator(lastIntent, delegate.createForDecoration(initialState, handler, settings))
 
         private class CatchIntentStoreDecorator<Intent, State, SideEffect : Any>(
             private val lastIntent: MutableStateFlow<Any?>,

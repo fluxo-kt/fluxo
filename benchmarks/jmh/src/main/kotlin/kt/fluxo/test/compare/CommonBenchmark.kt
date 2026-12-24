@@ -22,9 +22,7 @@ internal inline fun <I> CoroutineScope.launchCommonBenchmarkWithStaticIntent(
     }
 }
 
-internal inline fun CoroutineScope.launchCommonBenchmark(
-    crossinline send: suspend () -> Unit,
-) = launch {
+internal inline fun CoroutineScope.launchCommonBenchmark(crossinline send: suspend () -> Unit) = launch {
     repeat(BENCHMARK_REPETITIONS) {
         send()
     }

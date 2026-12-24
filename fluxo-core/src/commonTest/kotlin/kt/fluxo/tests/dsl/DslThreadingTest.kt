@@ -55,7 +55,7 @@ internal class DslThreadingTest {
                 Fifo.takeIf { "Dispatchers.Default" !in scopeName },
                 Direct.takeIf { "Dispatchers.Default" !in scopeName },
             )
-        }
+        },
     ) { middleware, strategy, info ->
         if (DBG > 0) testLog("backgroundIntent")
         val bgJob = middleware.backgroundIntent()
@@ -87,14 +87,16 @@ internal class DslThreadingTest {
         },
         strategies = {
             arrayOf(
-                Parallel, Fifo, Lifo,
+                Parallel,
+                Fifo,
+                Lifo,
                 ChannelLifo(ordered = false),
                 // Can be blocked with real busy-waiting, but here it supports cooperative cancellation.
                 ChannelLifo(ordered = true),
                 // "Undispatched" strategy blocked with busy-waiting
-                //Direct,
+                // Direct,
             )
-        }
+        },
     ) { middleware, strategy, info ->
         if (DBG > 0) testLog("blockingIntent")
         val blockingJob = middleware.blockingIntent()
@@ -118,12 +120,14 @@ internal class DslThreadingTest {
         },
         strategies = {
             arrayOf(
-                Parallel, Fifo, Lifo,
+                Parallel,
+                Fifo,
+                Lifo,
                 ChannelLifo(ordered = false),
                 // Can be blocked with real busy-waiting, but here it supports cooperative cancellation.
                 ChannelLifo(ordered = true),
                 // "Undispatched" strategy blocked with busy-waiting
-                //Direct,
+                // Direct,
             )
         },
     ) { middleware, strategy, info ->
@@ -159,7 +163,7 @@ internal class DslThreadingTest {
                     try {
                         block(middleware, strategy, info)
                     } catch (e: AssertionError) {
-                        if (info !in (e.message ?: "")) {
+                        if (info !in e.message.orEmpty()) {
                             throw IllegalStateException("$e // $info", e)
                         }
                         throw e

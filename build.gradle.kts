@@ -1,6 +1,5 @@
 @file:Suppress("SpreadOperator")
 
-import java.net.URI
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
@@ -11,6 +10,7 @@ import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import java.net.URI
 
 // Security pins (catalog bundle `pinned-security`) for the classes the build actually runs. The harness pins the
 // same bundle with `eachDependency`, but it registers them inside its own apply(), after `plugins {}`
@@ -87,6 +87,7 @@ fkcSetupRaw {
     // Not on JitPack: its commit version counts as a release, and the source links would name a nonexistent tag.
     useDokka = !jitpack
 
+    setupVerification = true
     enableSpotless = true
     enableApiValidation = true
     apiValidation {

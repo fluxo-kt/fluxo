@@ -33,9 +33,11 @@ pluginManagement {
     val isWritingBaseline = isWritingVerificationMetadata || isWritingDepGuardBaseline
     val useLocalHarness = !isWritingBaseline && (
         providers.gradleProperty("fluxo.dogfood").orNull?.toBooleanStrictOrNull()
-            ?: (providers.environmentVariable("CI").orNull?.toBooleanStrictOrNull() != true &&
-                settingsDir.resolveSibling("fluxo-kmp-conf").exists())
-    )
+            ?: (
+                providers.environmentVariable("CI").orNull?.toBooleanStrictOrNull() != true &&
+                    settingsDir.resolveSibling("fluxo-kmp-conf").exists()
+                )
+        )
     if (useLocalHarness) {
         includeBuild("../fluxo-kmp-conf/self")
         includeBuild("../fluxo-kmp-conf")
@@ -65,8 +67,10 @@ kover {
         excludedProjects.addAll(":benchmarks", ":benchmarks:jmh")
         excludedClasses.addAll("kt.fluxo.test.*", "kt.fluxo.tests.*")
         // RELEASE as fluxo-kmp-conf reads it (environment or Gradle property).
-        val isRelease = (providers.environmentVariable("RELEASE").orNull
-            ?: providers.gradleProperty("RELEASE").orNull) == "true"
+        val isRelease = (
+            providers.environmentVariable("RELEASE").orNull
+                ?: providers.gradleProperty("RELEASE").orNull
+            ) == "true"
         if (isRelease) {
             // Release builds inline these DSL helpers, so their coverage is not detected.
             excludedClasses.addAll("kt.fluxo.core.FluxoKt*", "kt.fluxo.core.dsl.MigrationKt*")

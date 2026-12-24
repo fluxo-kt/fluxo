@@ -7,7 +7,6 @@
 
 package kt.fluxo.core.debug
 
-import kotlin.internal.InlineOnly
 import kt.fluxo.core.FluxoIntent
 import kt.fluxo.core.dsl.StoreScope
 import java.lang.reflect.AccessibleObject
@@ -15,6 +14,7 @@ import java.lang.reflect.Field
 import java.lang.reflect.Modifier
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.Continuation
+import kotlin.internal.InlineOnly
 import kotlin.jvm.internal.CallableReference
 import kotlin.jvm.internal.FunctionBase
 import kotlin.jvm.internal.Ref
@@ -29,7 +29,9 @@ internal actual fun <I> debugIntentWrapper(intent: I): I {
     val traceElement = Throwable().stackTrace.getOrNull(2)
     var methodName = traceElement?.methodName.let {
         when {
-            !it.isNullOrEmpty() && it != "invoke" && it != "invokeSuspend" -> it // function name
+            !it.isNullOrEmpty() && it != "invoke" && it != "invokeSuspend" -> it
+
+            // function name
             else -> traceElement?.className?.substringAfterLast('.') // class name
         }
     }
@@ -61,12 +63,14 @@ private fun reflectArgs(clazz: Class<FluxoIntent<Any?, Any>>, fluxoIntent: Fluxo
                 // For kotlin class lambdas (`-Xlambdas=class`/`-Xsam-conversions=class` Kotlin options)
                 // funName(argName=value, argName=value, argName=value)
                 fieldName.startsWith('$') -> 1
+
                 /*
                  * For lambdas generated with `invokedynamic` (`-Xlambdas=indy`/`-Xsam-conversions=indy` Kotlin options)
                  * funName(1=value, 2=value, 3=value)
                  * See: https://kotlinlang.org/docs/whatsnew15.html#lambdas-via-invokedynamic
                  */
                 fieldName.startsWith("arg$") -> 4
+
                 else -> continue@fields
             }
             field.setAccessibleSafe()

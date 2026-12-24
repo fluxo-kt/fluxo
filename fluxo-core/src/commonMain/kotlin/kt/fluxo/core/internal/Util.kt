@@ -52,10 +52,7 @@ internal operator fun StateFlow<Int>.plus(other: StateFlow<Int>): StateFlow<Int>
 
 @ExperimentalFluxoApi
 @Suppress("OPT_IN_TO_INHERITANCE")
-private class CombinedFlowCounter(
-    private val a: StateFlow<Int>,
-    private val b: StateFlow<Int>,
-) : StateFlow<Int> {
+private class CombinedFlowCounter(private val a: StateFlow<Int>, private val b: StateFlow<Int>) : StateFlow<Int> {
 
     private val flow = a.combine(b) { a, b -> a + b }
 
@@ -70,10 +67,7 @@ private class CombinedFlowCounter(
     }
 }
 
-internal class SubscriptionCountFlow<T>(
-    private val subscriptionCount: MutableStateFlow<Int>,
-    private val delegate: Flow<T>,
-) : Flow<T> {
+internal class SubscriptionCountFlow<T>(private val subscriptionCount: MutableStateFlow<Int>, private val delegate: Flow<T>) : Flow<T> {
 
     override suspend fun collect(collector: FlowCollector<T>) {
         try {

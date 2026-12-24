@@ -54,7 +54,7 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
             SideEffectStrategy.DISABLE,
         )
 
-        /** [TestScope] disables actual delay waiting */
+        // TestScope disables actual delay waiting.
         for (stopTimeout in longArrayOf(0, 5000)) {
             for (scope in arrayOf(this, backgroundScope)) {
                 sideEffectsStrategies.forEach { seStrategy ->
@@ -111,7 +111,6 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
                 // side effects turned off
                 assertFailsWith<IllegalStateException> { store.sideEffectFlow }
             }
-
         }
 
         store.closeAndWait()

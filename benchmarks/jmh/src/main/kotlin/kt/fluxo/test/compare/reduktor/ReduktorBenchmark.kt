@@ -44,9 +44,7 @@ internal object ReduktorBenchmark {
         return store.states.value
     }
 
-    private fun <Action> createStore(
-        reducer: Reducer<Action, Int>,
-    ): Pair<Store<Action, Int>, ActionsInitializer<Action, Int>> {
+    private fun <Action> createStore(reducer: Reducer<Action, Int>): Pair<Store<Action, Int>, ActionsInitializer<Action, Int>> {
         val actionsInitializer = ActionsInitializer<Action, Int>()
         val store = Store(
             initialState = 0,

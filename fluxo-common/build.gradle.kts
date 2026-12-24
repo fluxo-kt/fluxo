@@ -27,7 +27,7 @@ val inlineOnlyNoOpContent = """
             )
             @Retention(AnnotationRetention.BINARY)
             public actual annotation class InlineOnly
-        """.trimIndent()
+""".trimIndent()
 val fluxoJsExportNoOpContent = """
             package kt.fluxo.common.annotation
 
@@ -40,7 +40,7 @@ val fluxoJsExportNoOpContent = """
             )
             @Retention(AnnotationRetention.BINARY)
             public actual annotation class FluxoJsExport
-        """.trimIndent()
+""".trimIndent()
 val fluxoJsExportJsContent = """
             @file:OptIn(kotlin.js.ExperimentalJsExport::class)
 
@@ -48,7 +48,7 @@ val fluxoJsExportJsContent = """
 
             @InternalFluxoApi
             public actual typealias FluxoJsExport = kotlin.js.JsExport
-        """.trimIndent()
+""".trimIndent()
 val inlineOnlySwitcher = tasks.register<Sync>("inlineOnlySwitcher") {
     val isRelease = isRelease()
     inputs.property("release", isRelease)

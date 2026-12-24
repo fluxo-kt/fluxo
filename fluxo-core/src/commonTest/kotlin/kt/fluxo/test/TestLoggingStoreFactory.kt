@@ -15,21 +15,16 @@ import kt.fluxo.core.factory.StoreFactory
 import kotlin.coroutines.CoroutineContext
 
 @ExperimentalFluxoApi
-class TestLoggingStoreFactory(
-    private val delegate: StoreFactory = FluxoStoreFactory,
-) : StoreFactory() {
+class TestLoggingStoreFactory(private val delegate: StoreFactory = FluxoStoreFactory) : StoreFactory() {
 
     override fun <Intent, State, SideEffect : Any> createForDecoration(
         initialState: State,
         handler: IntentHandler<Intent, State, SideEffect>,
         settings: FluxoSettings<Intent, State, SideEffect>,
-    ): StoreDecorator<Intent, State, SideEffect> {
-        return TestLoggingStoreDecorator(delegate.createForDecoration(initialState, handler, settings))
-    }
+    ): StoreDecorator<Intent, State, SideEffect> = TestLoggingStoreDecorator(delegate.createForDecoration(initialState, handler, settings))
 
-    private class TestLoggingStoreDecorator<Intent, State, SideEffect : Any>(
-        store: StoreDecorator<Intent, State, SideEffect>,
-    ) : StoreDecoratorBase<Intent, State, SideEffect>(store) {
+    private class TestLoggingStoreDecorator<Intent, State, SideEffect : Any>(store: StoreDecorator<Intent, State, SideEffect>) :
+        StoreDecoratorBase<Intent, State, SideEffect>(store) {
 
         init {
             testLog("[$name] onStoreInit")

@@ -24,7 +24,8 @@ import kotlin.test.assertSame
 
 @Suppress("DEPRECATION")
 class MigrationTest {
-    private object NonDispatcherInterceptor : AbstractCoroutineContextElement(ContinuationInterceptor),
+    private object NonDispatcherInterceptor :
+        AbstractCoroutineContextElement(ContinuationInterceptor),
         ContinuationInterceptor {
         override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> = continuation
     }

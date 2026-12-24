@@ -11,7 +11,4 @@ import kotlin.jvm.JvmField
  * @see ChannelBasedIntentStrategy for usage
  */
 @ExperimentalFluxoApi
-internal class IntentRequest<out Intent>(
-    @JvmField val intent: Intent,
-    @JvmField val deferred: CompletableDeferred<Unit>?,
-)
+internal class IntentRequest<out Intent>(@JvmField val intent: Intent, @JvmField val deferred: CompletableDeferred<Unit>?)

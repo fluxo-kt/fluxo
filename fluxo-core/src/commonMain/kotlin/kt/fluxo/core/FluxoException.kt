@@ -1,7 +1,7 @@
 package kt.fluxo.core
 
-import kotlin.coroutines.cancellation.CancellationException
 import kt.fluxo.common.annotation.FluxoJsExport
+import kotlin.coroutines.cancellation.CancellationException
 
 @FluxoJsExport
 public sealed interface FluxoException
@@ -11,8 +11,12 @@ public sealed interface FluxoException
  */
 @FluxoJsExport
 public class FluxoClosedException
-internal constructor(message: String, override val cause: Throwable?) : CancellationException(message), FluxoException
+internal constructor(message: String, override val cause: Throwable?) :
+    CancellationException(message),
+    FluxoException
 
 @FluxoJsExport
 public open class FluxoRuntimeException
-internal constructor(message: String?, cause: Throwable?) : RuntimeException(message, cause), FluxoException
+internal constructor(message: String?, cause: Throwable?) :
+    RuntimeException(message, cause),
+    FluxoException

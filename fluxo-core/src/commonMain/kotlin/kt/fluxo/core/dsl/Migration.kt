@@ -1,4 +1,5 @@
 @file:Suppress(
+    "InjectDispatcher",
     "INVISIBLE_MEMBER",
     "INVISIBLE_REFERENCE",
     "KotlinRedundantDiagnosticSuppress",
@@ -11,21 +12,21 @@ package kt.fluxo.core.dsl
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlin.internal.InlineOnly
 import kt.fluxo.core.Container
 import kt.fluxo.core.FluxoIntent
 import kt.fluxo.core.FluxoSettings
 import kt.fluxo.core.Store
 import kotlin.coroutines.ContinuationInterceptor
+import kotlin.internal.InlineOnly
 
 @InlineOnly
 @Deprecated(message = "Please use container instead", replaceWith = ReplaceWith("container"))
-public inline val <S, SE : Any> ContainerHost<S, SE>.store get() = container
+public inline val <S, SE : Any> ContainerHost<S, SE>.store: Container<S, SE> get() = container
 
 
 @InlineOnly
 @Deprecated(message = "Please use send instead", replaceWith = ReplaceWith("send(intent)"))
-public suspend inline fun <S, SE : Any> Container<S, SE>.orbit(noinline intent: FluxoIntent<S, SE>) = emit(intent)
+public suspend inline fun <S, SE : Any> Container<S, SE>.orbit(noinline intent: FluxoIntent<S, SE>): Unit = emit(intent)
 
 @InlineOnly
 @Deprecated(message = "Please use send instead", replaceWith = ReplaceWith("send(intent)"))

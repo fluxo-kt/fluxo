@@ -9,8 +9,8 @@
 
 package kt.fluxo.data
 
-import kotlin.internal.InlineOnly
 import kt.fluxo.common.annotation.FluxoJsExport
+import kotlin.internal.InlineOnly
 import kotlin.js.JsName
 
 /**
@@ -30,12 +30,9 @@ import kotlin.js.JsName
  */
 @FluxoJsExport
 @ExposedCopyVisibility
-@Suppress("SerialVersionUIDInSerializableClass", "KDocUnresolvedReference", "MemberVisibilityCanBePrivate")
-public data class FluxoResult<out T> internal constructor(
-    public val value: T,
-    public val error: Throwable?,
-    private val flags: Int,
-) : Serializable {
+@Suppress("ForbiddenPublicDataClass", "SerialVersionUIDInSerializableClass", "KDocUnresolvedReference", "MemberVisibilityCanBePrivate")
+public data class FluxoResult<out T> internal constructor(public val value: T, public val error: Throwable?, private val flags: Int) :
+    Serializable {
 
     val isNotLoaded: Boolean get() = flags.hasFlag(FLAG_NOT_LOADED)
     val isCached: Boolean get() = flags.hasFlag(FLAG_CACHED)
@@ -133,7 +130,7 @@ public data class FluxoResult<out T> internal constructor(
 
         private fun isEmpty(value: Any?): Int {
             @Suppress("ComplexCondition")
-            return if (value == null || value is Collection<*> && value.isEmpty() || value is CharSequence && value.isEmpty()) {
+            return if (value == null || (value is Collection<*> && value.isEmpty()) || (value is CharSequence && value.isEmpty())) {
                 FLAG_EMPTY
             } else {
                 0

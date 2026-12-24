@@ -10,12 +10,12 @@ package kt.fluxo.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
-import kotlin.internal.InlineOnly
+import kt.fluxo.common.annotation.FluxoJsExport
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.internal.InlineOnly
 import kotlin.internal.LowPriorityInOverloadResolution
-import kt.fluxo.common.annotation.FluxoJsExport
 
 
 // region resultOf
@@ -29,16 +29,14 @@ import kt.fluxo.common.annotation.FluxoJsExport
  */
 @FluxoJsExport
 @InlineOnly
-public inline fun <R> resultOf(block: () -> R): FluxoResult<R?> {
-    return try {
-        FluxoResult.success(block())
-    } catch (ce: CancellationException) {
-        // Don't break cooperative concurrency
-        // https://github.com/Kotlin/kotlinx.coroutines/issues/1814
-        throw ce
-    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-        FluxoResult.failure(e)
-    }
+public inline fun <R> resultOf(block: () -> R): FluxoResult<R?> = try {
+    FluxoResult.success(block())
+} catch (ce: CancellationException) {
+    // Don't break cooperative concurrency
+    // https://github.com/Kotlin/kotlinx.coroutines/issues/1814
+    throw ce
+} catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+    FluxoResult.failure(e)
 }
 
 /**
@@ -51,17 +49,15 @@ public inline fun <R> resultOf(block: () -> R): FluxoResult<R?> {
  */
 @InlineOnly
 @LowPriorityInOverloadResolution
-public inline fun <T, R> T.resultOf(block: T.() -> R): FluxoResult<R?> {
-    return try {
-        FluxoResult.success(block())
-    } catch (ce: CancellationException) {
-        // Don't break cooperative concurrency
-        // https://github.com/Kotlin/kotlinx.coroutines/issues/1814
-        throw ce
-    } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-        (this as? FluxoResult<*>)?.error?.let { e.addSuppressed(it) }
-        FluxoResult.failure(e)
-    }
+public inline fun <T, R> T.resultOf(block: T.() -> R): FluxoResult<R?> = try {
+    FluxoResult.success(block())
+} catch (ce: CancellationException) {
+    // Don't break cooperative concurrency
+    // https://github.com/Kotlin/kotlinx.coroutines/issues/1814
+    throw ce
+} catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+    (this as? FluxoResult<*>)?.error?.let { e.addSuppressed(it) }
+    FluxoResult.failure(e)
 }
 
 // endregion
