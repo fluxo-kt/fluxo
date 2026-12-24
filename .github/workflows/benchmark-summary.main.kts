@@ -306,9 +306,11 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
             val dir = "benchmarks/jmh/build/results/jmh"
             val currentFile = File("$dir/results-allocation.txt")
             val referenceFile = File("$dir/results-reference.txt")
-            for (f in arrayOf(currentFile, referenceFile)) if (!f.exists()) {
-                System.err.println("[reference-check] no ${f.path}: the allocation run did not complete (see its step log)")
-                System.exit(1)
+            for (f in arrayOf(currentFile, referenceFile)) {
+                if (!f.exists()) {
+                    System.err.println("[reference-check] no ${f.path}: the allocation run did not complete (see its step log)")
+                    System.exit(1)
+                }
             }
             val alloc = ":gc.alloc.rate.norm"
             val reference = referenceFile.rows().filter { it.benchmark.endsWith(alloc) }.associateBy { it.benchmark to it.mode }
