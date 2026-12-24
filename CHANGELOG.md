@@ -12,6 +12,9 @@
   the compiler's klib ABI, which an older Kotlin compiler cannot read.
 - **Android `minSdk = 21`** (was 9). Devices below API 21 are no longer
   supported.
+- **Debug checks are off by default in JVM production.** Plain JVM used to enable `debugChecks`
+  everywhere, and a failed check closes the store. They are now on only with assertions enabled
+  (`-ea`), as in Gradle and Maven tests. Set `debugChecks = true` to keep them on elsewhere.
 - **Coroutines context-key migration.** `coroutineContext[CoroutineDispatcher]`
   is deprecated by `kotlinx.coroutines 1.11+`; use
   `coroutineContext[ContinuationInterceptor]` instead. Same JVM key under the
@@ -25,10 +28,9 @@
   finishes now blocks the later ones: use `Parallel`, `Direct` or `Lifo` where that hurts.
 - **Debug checks catch lost updates in parallel strategies** (`Direct`, the default,
   included): `value = …` throws when another intent changed the state after this one read
-  it. Use `updateState { }`, which reads and writes atomically. Debug checks are on by default on
-  plain JVM, production included: set `debugChecks = false` there if a failed check must not close the store.
+  it. Use `updateState { }`, which reads and writes atomically.
 - **Debug checks no longer render lambda intents through kotlin-reflect.** With
-  `debugChecks` on (the pure-JVM default) and kotlin-reflect on the classpath, every
+  `debugChecks` on and kotlin-reflect on the classpath, every
   lambda intent's coroutine name called the lambda's `toString()`, which renders its
   signature through full reflection: 0.5–2 s on first use. Coroutine names and guardian
   errors now show the lambda's class name, which also points at its source; so do lambdas

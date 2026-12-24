@@ -72,8 +72,8 @@ public class FluxoSettings<Intent, State, SideEffect : Any> private constructor(
      *
      * Disable explicitly if you need to bypass the [IntentStrategyGuardian] checks, and sure in it.
      *
-     * **On plain JVM (not Android) they are enabled by default, in production too:** a failed check then closes
-     * the [Store] (see [closeOnExceptions]). Everywhere else they are disabled by default.
+     * Disabled by default, except on plain JVM (not Android) with assertions enabled (`-ea`), as in Gradle and Maven
+     * tests. A failed check closes the [Store] (see [closeOnExceptions]), so think twice before enabling in production.
      *
      * [closeOnExceptions] is also enabled if [debugChecks] enabled explicitly.
      */
