@@ -134,13 +134,13 @@ class ContainerExceptionHandlerTest {
     }
 
     @Test
-    @Ignore
+    @Ignore // Not written yet: checks nothing.
     fun with_exception_handler_test_does_not_break() {
         TODO()
     }
 
     @Test
-    @Ignore
+    @Ignore // Not written yet: checks nothing.
     fun without_exception_handler_test_does_break() {
         TODO()
     }

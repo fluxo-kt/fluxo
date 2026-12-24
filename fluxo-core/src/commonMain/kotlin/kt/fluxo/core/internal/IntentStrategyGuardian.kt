@@ -11,6 +11,9 @@ import kotlin.contracts.contract
 /**
  * A Guardian protects the integrity of the [Store] state against potential problems,
  * especially with race conditions due to parallel processing.
+ *
+ * Not detected: a parallel intent that reads the state and writes it later, which can lose another intent's update
+ * (see [performStateAccessCheck]).
  */
 @InternalFluxoApi
 internal class IntentStrategyGuardian(
