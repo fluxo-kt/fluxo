@@ -178,3 +178,7 @@ tasks.matching { it.name.startsWith("jmh") }.configureEach {
         "me.champeau.jmh generated JMH tasks capture Project state on Gradle 9.",
     )
 }
+
+// Kover reads the class directories of every source set, KSP output of `jmh` included, but declares no order with that
+// task, so Gradle fails `kspJmhKotlin` ("uses this output of task") when one build runs both.
+tasks.named { it == "koverGenerateArtifact" }.configureEach { mustRunAfter(tasks.named { it == "kspJmhKotlin" }) }

@@ -228,6 +228,12 @@ if (gradle.includedBuilds.any { it.projectDir == localHarnessDir }) {
 val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.version}" }
 
 allprojects {
+    // `dependencyGuard` declares its whole project directory as output, and Spotless reads that directory, nested modules
+    // included. With no order between them Gradle fails Spotless ("uses this output of task") whenever one build runs
+    // both, as `check` does.
+    val dependencyGuardTasks = allprojects.map { p -> p.tasks.named { it == "dependencyGuard" || it == "dependencyGuardBaseline" } }
+    tasks.named { it.startsWith("spotless") }.configureEach { mustRunAfter(dependencyGuardTasks) }
+
     configurations.configureEach {
         resolutionStrategy.eachDependency {
             if (requested.name == "kotlin-dom-api-compat") {
