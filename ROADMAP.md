@@ -2,10 +2,6 @@
 
 ### Now, in this order
 
-* [ ] **Update every dependency to its latest stable release, in one batch.** First, because every later task builds and
-  tests on the resolved graph. Covers the version catalog, the settings plugins, the GitHub Actions pins
-  (`actions-up`) and the npm lock with its open Dependabot alerts. Not in the batch: Kotlin (blocked, below) and
-  `kotlinCoreLibraries` (the consumer floor).
 * [ ] **Run every fluxo-core test on every platform.** Many tests carry `@IgnoreJs`/`@IgnoreJvm`/`@IgnoreNative`
   for 2023 CI timeouts (the whole `IntentStrategyTest` is skipped on JS/Wasm, so intent strategies never run there);
   the notes above them cite a 2000 ms timeout that no longer exists and run logs that have expired. Re-enable each,
@@ -33,8 +29,8 @@
   (`dev.detekt`, alpha), which rejects 1.x keys in `detekt.yml` (`output-reports`, `style>UnusedPrivateMember`), so the
   config must be migrated and the catalog `detekt` 1.x pin re-checked. Plan: migrate the config, one reformat commit,
   fix real findings, baseline the rest with reasons.
-* [ ] **Prepare the first release, 0.1.0.** It needs neither Kotlin 2.5 nor a new fluxo-kmp-conf. Correct the
-  `CHANGELOG.md` toolchain versions, then publish to a scratch Maven repository and build a sample app for each platform
+* [ ] **Prepare the first release, 0.1.0.** It needs neither Kotlin 2.5 nor a new fluxo-kmp-conf. Check
+  `CHANGELOG.md` against the version catalog, then publish to a scratch Maven repository and build a sample app for each platform
   family from it (no local project consumes fluxo-core yet). The tag itself waits for the maintainer. Releasing before
   the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later release removes them.
 
@@ -56,6 +52,8 @@
   builds twice on three OSes. The Dependabot baseline regeneration (`baselines.yml`) runs the full `build` graph so
   test-only artefacts get pinned; a resolve-only task over the test configurations would cut it, once proven to pin
   the same set on a cold cache.
+* [ ] **Clear the last npm alerts (glob 10, minimatch 9; test tooling only, never shipped).** Mocha 11 and karma-webpack
+  hold them below the patched majors; the yarn resolutions comment in `build.gradle.kts` says what a fix must respect.
 * [ ] **Measure what fluxo-core adds to a consumer's Kotlin/Wasm app.** fluxo publishes klibs, so its Wasm cost appears only in the consumer's linked `.wasm`, and nobody has measured it. Build one minimal store for `wasmJs` with and without fluxo and record the difference, compressed. If it matters, what this library can change is reachability: a strategy, guardian or debug decorator that a default `FluxoSettings` refers to is linked into every app, used or not. Post-link shrinkers are no substitute today: [wasmshake](https://github.com/sudo-kw/wasmshake) cannot read Kotlin/Wasm output (no WasmGC support at `4941b31`); that part is tracked in fluxo-kmp-conf's roadmap under "Research (not scheduled)". Evidence: Vault `02-library/01-oss/dev-and-build-tooling/wasmshake.md` and `06-topics/programming/Profile-guided binary debloating.md`.
 * [ ] **Store event stream** (`FluxoEvent` flow plus an interceptor hook in the store setup). Planned events, each to
   get a test once it exists: bootstrapper cancelled, side-job error (with its key and whether it was a restart),

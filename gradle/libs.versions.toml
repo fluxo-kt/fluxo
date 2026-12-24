@@ -169,7 +169,7 @@ httpcore5-h2 = { module = "org.apache.httpcomponents.core5:httpcore5-h2", versio
 jdom2 = { module = "org.jdom:jdom2", version = "2.0.6.1" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version = "0.9.7" }
 opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.1" }
-# Plugins bring 2.3.32 (GHSA-27j2-h3m2-8237: <= 2.3.34).
+# Plugins bring 2.3.32 (GHSA-27j2-h3m2-8237: <= 2.3.34). settings.gradle.kts repeats this version: change both.
 # https://mvnrepository.com/artifact/org.freemarker/freemarker
 freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
 # Dokka 2.2.0's HTML generator brings jsoup 1.16.1 (GHSA-65r4-943x-97jj: < 1.23.2).

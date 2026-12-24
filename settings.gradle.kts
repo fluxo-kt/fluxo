@@ -42,6 +42,14 @@ pluginManagement {
     }
 }
 
+// Kover's report tooling (coverage-report) asks for FreeMarker 2.3.32 (GHSA-27j2-h3m2-8237: <= 2.3.34). Settings plugins
+// load before any project pin applies, so the catalog's `pinned-security` bundle cannot reach it, and the catalog is not
+// readable here: keep this literal equal to its `freemarker` version. Delete once coverage-report asks for a patched one.
+buildscript {
+    repositories { gradlePluginPortal() }
+    dependencies { constraints { classpath("org.freemarker:freemarker:2.3.35") } }
+}
+
 plugins {
     // https://plugins.gradle.org/plugin/com.gradle.develocity
     id("com.gradle.develocity") version "4.6.2"

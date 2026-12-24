@@ -274,6 +274,8 @@ allprojects {
 // run). On a resolution-only change KGP considers build/js/package.json up to date and leaves it stale, so
 // `./updateBaselines` deletes build/js and reruns every npm task before upgrading the lock (deleting alone was
 // not enough once: the producers still reported UP-TO-DATE).
+// The "upgrade" tasks keep every version already in the lock. To take patched releases that the requested ranges
+// already allow, delete .kotlin-js-store/yarn.lock before `./updateBaselines`: the lock is then resolved afresh.
 // No resolution can fix braces <= 3.0.3 (GHSA-vfj7-8cjw-p6xm, DoS on deeply nested patterns), reached only via
 // KGP's Karma fork and its file watcher: no patched version exists (read 2026-10-07), so Dependabot alert #248
 // is dismissed as tolerable risk (test-only; the patterns are this build's own). Once the advisory lists a
