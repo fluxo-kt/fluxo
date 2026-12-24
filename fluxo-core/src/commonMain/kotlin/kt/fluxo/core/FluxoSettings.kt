@@ -225,7 +225,7 @@ public class FluxoSettings<Intent, State, SideEffect : Any> private constructor(
 
     /**
      * **Fifo**, `first-in, first-out` – ordered processing strategy.
-     * Predictable and intuitive, default choice.
+     * Predictable and intuitive.
      * Based on [Channel] to keep the order of processing.
      *
      * **IMPORTANT:** The new intent starts execution only after all earlier intents finish!

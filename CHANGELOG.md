@@ -19,6 +19,13 @@
 
 ### Fixed
 
+- **`Fifo` waits for a suspended intent before starting the next one**, as documented. It
+  used to start the next intent as soon as the current one suspended, so intents
+  interleaved, and cancelling one erased the updates made meanwhile. An intent that never
+  finishes now blocks the later ones: use `Parallel`, `Direct` or `Lifo` where that hurts.
+- **Debug checks catch lost updates in parallel strategies** (`Direct`, the default,
+  included): `value = …` throws when another intent changed the state after this one read
+  it. Use `updateState { }`, which reads and writes atomically.
 - **Debug checks no longer render lambda intents through kotlin-reflect.** With
   `debugChecks` on (the pure-JVM default) and kotlin-reflect on the classpath, every
   lambda intent's coroutine name called the lambda's `toString()`, which renders its

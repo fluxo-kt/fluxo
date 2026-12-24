@@ -1,9 +1,11 @@
 package kt.fluxo.core.intent
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kt.fluxo.common.annotation.ExperimentalFluxoApi
 import kt.fluxo.core.annotation.CallSuper
 import kotlin.coroutines.EmptyCoroutineContext
@@ -115,12 +118,24 @@ internal open class ChannelBasedIntentStrategy<Intent, State>(
     /**
      * Helper method to use [IntentStrategy] itself as a [FlowCollector] for [emitAll],
      * without allocating extra objects.
+     *
+     * Returns only when the intent has finished: the caller takes the next intent after that, which is what keeps
+     * the processing sequential. Without the wait, an intent that suspends would let the next one start, and rolling
+     * back a cancelled intent would erase the updates of those that ran meanwhile.
      */
     final override suspend fun emit(value: IntentRequest<Intent>) {
-        // Don't pay for dispatch here, it is never necessary.
-        // It is also necessary not to add parallelism to the execution.
-        handler.launch(context = value.deferred ?: EmptyCoroutineContext, start = CoroutineStart.UNDISPATCHED) {
+        // A separate job, so that cancelling the request cancels only this intent. No dispatch, it is never necessary.
+        val job = handler.launch(context = value.deferred ?: EmptyCoroutineContext, start = CoroutineStart.UNDISPATCHED) {
             executeIntent(value.intent, value.deferred)
+        }
+        try {
+            job.join()
+        } catch (ce: CancellationException) {
+            // The job is not a child of this coroutine, so a collector that moves on (`collectLatest`) must cancel it here
+            // and wait: a rollback finishing after the next intent starts would erase that intent's update.
+            job.cancel(ce)
+            withContext(NonCancellable) { job.join() }
+            throw ce
         }
     }
 

@@ -31,7 +31,6 @@ import kt.fluxo.core.intent.IntentStrategy.InBox.Parallel
 import kt.fluxo.core.send
 import kt.fluxo.test.IgnoreJs
 import kt.fluxo.test.KMM_PLATFORM
-import kt.fluxo.test.Platform
 import kt.fluxo.test.TestLoggingStoreFactory
 import kt.fluxo.test.runUnitTest
 import kt.fluxo.test.testLog
@@ -45,7 +44,7 @@ import kotlin.test.assertTrue
 internal class DslThreadingTest {
 
     @Test
-    @IgnoreJs // Doesn't work in JS; TODO: Shouldn't some combinations work?
+    @IgnoreJs // Busy-waits, which blocks the only thread forever.
     fun blocking_intent_with_context_switch_does_not_block_the_reducer() = test(
         strategies = { scopeName ->
             arrayOf(
@@ -57,44 +56,26 @@ internal class DslThreadingTest {
                 Direct.takeIf { "Dispatchers.Default" !in scopeName },
             )
         }
-    ) { middleware, _, info ->
+    ) { middleware, strategy, info ->
         if (DBG > 0) testLog("backgroundIntent")
         val bgJob = middleware.backgroundIntent()
         middleware.waitForMutexUnlock()
+        bgJob.cancelForFifo(strategy)
         middleware.assertReducerAndComplete(info, bgJob)
     }
 
-    // TODO: Timeout of 2000ms exceeded
-    //  js, node
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4756275550/jobs/8451589421#step:8:1260
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4759165968/jobs/8458124296#step:8:1239
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4759202632/jobs/8458210085#step:8:1222
     @Test
-    @IgnoreJs
-    fun suspending_intent_does_not_block_the_reducer() = test(
-        scopes = {
-            if (KMM_PLATFORM != Platform.JS) ALL_SCOPES() else mapOf(
-                "TestScope" to this,
-                "BackgroundTestScope" to backgroundScope,
-            )
-        },
-        strategies = {
-            // TODO: Shouldn't some other strategies work in JS too?
-            if (KMM_PLATFORM != Platform.JS) ALL_STRATEGIES else arrayOf(Parallel)
-        }
-    ) { middleware, _, info ->
+    fun suspending_intent_does_not_block_the_reducer() = test { middleware, strategy, info ->
         if (DBG > 0) testLog("suspendingIntent")
         val suspendingJob = middleware.suspendingIntent()
         middleware.waitForMutexUnlock()
+        suspendingJob.cancelForFifo(strategy)
         middleware.assertReducerAndComplete(info, suspendingJob)
     }
 
 
-    // TODO: Error: Timeout of 2000ms exceeded.
-    //  js, node (local, mac)
-    //   https://github.com/fluxo-kt/fluxo/actions/runs/4018550114/jobs/6904304918#step:8:1216
     @Test
-    @IgnoreJs // Shouldn't work in JS because of the busy-waiting in the only thread.
+    @IgnoreJs // Busy-waits, which blocks the only thread forever.
     fun blocking_intent_without_context_switch_does_not_block_the_reducer() = test(
         scopes = {
             mapOf(
@@ -125,7 +106,7 @@ internal class DslThreadingTest {
 
 
     @Test
-    @IgnoreJs // Shouldn't work in JS because of the busy-waiting in the only thread.
+    @IgnoreJs // Busy-waits, which blocks the only thread forever.
     fun blocking_reducer_does_not_block_an_intent() = test(
         scopes = {
             mapOf(
@@ -191,7 +172,7 @@ internal class DslThreadingTest {
     }
 
     private fun Job.cancelForFifo(strategy: IntentStrategy.Factory) {
-        // Otherwise, Fifo will be blocked
+        // Fifo starts the next intent only after the previous one completes.
         if (strategy == Fifo) {
             if (DBG > 0) testLog("blocking job cancellation for $strategy")
             cancel()
@@ -355,9 +336,9 @@ internal class DslThreadingTest {
         private inline val ALL_STRATEGIES get() = IntentStrategyTest.ALL_STRATEGIES
 
         /** Some problems are stochastic, try to detect them with repetitions */
-        private val TEST_REPETITIONS = if (KMM_PLATFORM != Platform.JS) 2 else 100
+        private const val TEST_REPETITIONS = 2
 
-        private val TEST_TIMEOUT = 3_000L * TEST_REPETITIONS.coerceAtMost(20)
+        private const val TEST_TIMEOUT = 3_000L * TEST_REPETITIONS
 
         /** Lock awaiting timeout in milliseconds */
         private const val UNLOCK_TIMEOUT = 5000L

@@ -112,7 +112,7 @@ public abstract class IntentStrategy<in Intent, State>(
      */
     public companion object InBox {
         /**
-         * `First-in, first-out` strategy. Provides strictly ordered processing: predictable and intuitive, the default choice.
+         * `First-in, first-out` strategy. Provides strictly ordered processing: predictable and intuitive.
          * Based on [Channel] to maintain the order of processing.
          *
          * **IMPORTANT:** The new intent will not start processing until the previous one is finished!
