@@ -144,7 +144,7 @@ jobs:
       # it. The shared probe retries rate limits and fails on an answer it cannot decide.
       - name: Published state
         id: published
-        uses: fluxo-kt/fluxo-kmp-conf/.github/actions/published-state@7fd18828d93220a8de54161a2beefa7b1b830f8c # v0.23.1-dev (fluxo-kmp-conf dev; actions-up-ignore: no release contains this action yet, so actions-up would pin a tag without it; replace via actions-up once one does)
+        uses: fluxo-kt/fluxo-kmp-conf/.github/actions/published-state@4430c950def68d82e4ab7172c0301deed353632d # v0.23.1-dev (fluxo-kmp-conf dev; actions-up-ignore: no release contains this action yet, so actions-up would pin a tag without it; replace via actions-up once one does)
         with:
           version: ${{ steps.release_version.outputs.version }}
           central: |
