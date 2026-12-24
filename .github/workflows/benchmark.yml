@@ -5,7 +5,7 @@ on:
     - cron: '0 7 * * 2'
   push:
     paths:
-      # The library code the gate guards: a slowdown must fail on the push that caused it, not at the weekly cron.
+      # The library code the allocation comparison covers: added allocation should show on the push that caused it, not at the weekly cron.
       # JMH runs on the JVM: commonMain, commonJvmMain and jvmMain are what it executes.
       - 'fluxo-core/src/common*Main/**'
       - 'fluxo-core/src/jvmMain/**'
@@ -95,7 +95,7 @@ jobs:
         run: ./gradlew jmh --stacktrace --no-configuration-cache --scan
 
       # Same JMH profile and runner as the main run, Fluxo rows only, with the reference commit's library sources in
-      # place; the summary gates on their bytes allocated per op (why not time: benchmark-summary.main.kts). Ubuntu only:
+      # place; the summary compares their bytes allocated per op and warns (why not time, why no failure: benchmark-summary.main.kts). Ubuntu only:
       # allocation comes from the same JVM bytecode on every OS, so other runners would double their run for no new signal.
       - name: 'Benchmark Fluxo at the reference commit'
         if: matrix.os == 'ubuntu'
@@ -114,7 +114,7 @@ jobs:
           ./gradlew jmh --stacktrace --no-configuration-cache
           mv "$results/results.txt" "$results/results-reference.txt"
 
-      # Also after a failed reference run: the table still prints, and the gate fails on the missing reference.
+      # Also after a failed reference run: the table still prints, and the comparison fails on the missing reference.
       - name: Summary
         if: ${{ !cancelled() }}
         env:

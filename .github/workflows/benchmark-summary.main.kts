@@ -275,8 +275,10 @@ fun Int.enPlural(one: String, other: String): String {
 // same rows built from benchmark.yml's JMH_REFERENCE commit in the same job (`results-reference.txt`).
 // Why allocation, not time: time on a shared CI runner is noise. Identical code measured twice in one job differed by
 // 22–81 % on macOS (run 37687829186) and by 3× on a loaded workstation, so any time threshold either fails at random or
-// misses real slowdowns. Bytes per op repeated to 0.0005 % in the same experiment, and extra allocation is how
-// coroutine state code usually gets slower. Cost: a slowdown that allocates nothing passes; the time table above shows it.
+// misses real slowdowns. Extra allocation is how coroutine state code usually gets slower.
+// Why it only warns: bytes per op switch between levels for identical code. The reference commit's own mvi_reducer (avgt)
+// row reads 440304 in some CI runs and 580304 in others, so a single pair of runs cannot tell a regression from a switch.
+// Missing or unreadable results still fail. Cost: a slowdown that allocates nothing passes; the time table above shows it.
 // Why a reference build in the same job, not stored numbers: allocation shifts with the JDK and the coroutines version,
 // so a stored number goes stale on every toolchain bump, while both sides of a same-job comparison move together.
 // Enabled by JMH_REFERENCE_CHECK=1 (benchmark.yml), so local runs only print the table above.
@@ -308,9 +310,7 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
         val current = File("$dir/results.txt").rows().filter { it.benchmark.endsWith(alloc) }
 
         val bd100 = BigDecimal(100)
-        // Compares means and ignores the error column: some rows alternate between two allocation paths per iteration
-        // (mvi_handler: ±15 % error), yet their mean repeated to 0.00001 %. 1 % is far above that and far below an
-        // added object per intent.
+        // Compares means and ignores the error column. 1 % is far below an added object per intent.
         val tolerance = BigDecimal("0.01")
         data class Verdict(val row: Row, val ref: Row, val passes: Boolean, val note: String)
         val verdicts = current.mapNotNull { c ->
@@ -329,18 +329,23 @@ if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "
 
         val failed = verdicts.filterNot { it.passes }
         println()
-        println("### Fluxo allocation vs reference ${System.getenv("JMH_REFERENCE")?.take(10)} (${verdicts.size} compared, ${failed.size} failed)")
+        println("### Fluxo allocation vs reference ${System.getenv("JMH_REFERENCE")?.take(10)} (${verdicts.size} compared, ${failed.size} above the limit)")
         println()
         println("| Benchmark | Mode | Current B/op | Reference B/op | Δ | Verdict |")
         println("|-----------|:----:|-------------:|---------------:|--:|:-------:|")
         for (v in verdicts) {
             val name = v.row.benchmark.removeSuffix(alloc)
-            println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "❌"} |")
+            println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "⚠️"} |")
         }
         if (failed.isNotEmpty()) {
-            for (v in failed) System.err.println("[reference-check] FAIL ${v.row.benchmark} (${v.row.mode}): ${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}")
-            System.err.println("[reference-check] allocates more than 1% above the reference commit. Find the new allocation with `-prof gc` locally; if it is intended, move JMH_REFERENCE in benchmark.yml to this commit.")
-            System.exit(1)
+            for (v in failed) System.err.println("::warning::[reference-check] ${v.row.benchmark} (${v.row.mode}): ${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}")
+            val explanation = "Rows marked ⚠️ allocate more than 1% above the reference in this run. Identical code also does this, so it is no " +
+                "verdict: repeat both commits several times with `-prof gc` and compare the levels each one reaches. If added allocation is " +
+                "confirmed and intended, move JMH_REFERENCE in benchmark.yml to this commit."
+            println()
+            println(explanation)
+            System.err.println("[reference-check] $explanation")
+            return@check
         }
         System.err.println("[reference-check] all ${verdicts.size} rows within the gate")
     } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {

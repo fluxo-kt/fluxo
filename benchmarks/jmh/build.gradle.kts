@@ -133,8 +133,8 @@ jmh {
         if (jmhStart) logger.lifecycle("JMH timeUnit='$it'")
     })
 
-    // Always measure allocation (`:gc.alloc.rate.norm`, bytes per op): unlike time it repeats exactly on any machine,
-    // so CI's regression gate compares it (`.github/workflows/benchmark-summary.main.kts`).
+    // Always measure allocation (`:gc.alloc.rate.norm`, bytes per op): it varies far less than time on shared
+    // machines, though not exactly per commit, so CI compares it and only warns (`.github/workflows/benchmark-summary.main.kts`).
     profilers.add("gc")
 
     // `.github/workflows/benchmark-summary.main.kts` parses the TEXT table.
