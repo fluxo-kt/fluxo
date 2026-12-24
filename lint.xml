@@ -6,4 +6,8 @@
   <issue id="InvalidPackage">
     <ignore regexp="kotlinx.coroutines.debug.internal.AgentPremain"/>
   </issue>
+
+  <!-- Compares names only, not receivers: every `Job.cancel()` or `Job.isActive` is reported in a file that imports -->
+  <!-- the CoroutineScope or CoroutineContext extension of the same name, although neither extension applies to a Job. -->
+  <issue id="MemberExtensionConflict" severity="ignore"/>
 </lint>

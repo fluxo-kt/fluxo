@@ -28,7 +28,7 @@ If you need predictable unidirectional data flow (`UDF`) or deterministic cont
 
 ### Requirements
 
-Fluxo currently requires JDK 17+ and Android API 21+. JVM and Android consumers need Kotlin 2.3+; JS, Wasm and Native consumers need Kotlin 2.4+ (klib artefacts carry the ABI of the Kotlin 2.4 compiler that builds them).
+Fluxo currently requires JDK 17+ and Android API 21+. Its functions are inlined into your code, so compile for JVM 17 too: the Android Gradle plugin defaults to 11, set `compileOptions` source and target compatibility to `JavaVersion.VERSION_17`. JVM and Android consumers need Kotlin 2.3+; JS, Wasm and Native consumers need Kotlin 2.4+ (klib artefacts carry the ABI of the Kotlin 2.4 compiler that builds them).
 
 ### TLDR: use any commit via JitPack
 

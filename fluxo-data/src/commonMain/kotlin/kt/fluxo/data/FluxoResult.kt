@@ -30,7 +30,14 @@ import kotlin.js.JsName
  */
 @FluxoJsExport
 @ExposedCopyVisibility
-@Suppress("ForbiddenPublicDataClass", "SerialVersionUIDInSerializableClass", "KDocUnresolvedReference", "MemberVisibilityCanBePrivate")
+@Suppress(
+    "ForbiddenPublicDataClass",
+    "SerialVersionUIDInSerializableClass",
+    "KDocUnresolvedReference",
+    "MemberVisibilityCanBePrivate",
+    // Android Lint sees `hasFlag` as private (`@InlineOnly`), but it is always inlined, so no accessor is generated.
+    "SyntheticAccessor",
+)
 public data class FluxoResult<out T> internal constructor(public val value: T, public val error: Throwable?, private val flags: Int) :
     Serializable {
 
