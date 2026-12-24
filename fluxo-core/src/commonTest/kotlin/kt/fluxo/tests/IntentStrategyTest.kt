@@ -33,24 +33,17 @@ import kt.fluxo.core.store
 import kt.fluxo.core.updateState
 import kt.fluxo.test.CoroutineScopeAwareTest
 import kt.fluxo.test.DEFAULT_TEST_TIMEOUT_MS
-import kt.fluxo.test.IgnoreJs
-import kt.fluxo.test.IgnoreNativeAndJs
 import kt.fluxo.test.TestLoggingStoreFactory
 import kt.fluxo.test.runUnitTest
 import kt.fluxo.test.testLog
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-// TODO: Timeout of 2000ms exceeded (js, node, win)
-//  is it only for CI win vm?
-//  https://github.com/fluxo-kt/fluxo/actions/runs/4796934259/jobs/8533286094#step:8:1291
-@IgnoreJs
 @Suppress("SuspendFunctionOnCoroutineScope")
 internal class IntentStrategyTest : CoroutineScopeAwareTest() {
 
@@ -177,7 +170,6 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     fun fifo_background_scope_plus_non_parallel_dispatcher() = t { (backgroundScope + NonParallelDispatcher).fifo_test() }
 
     @Test
-    @IgnoreNativeAndJs // test can freeze on Native and JS targets
     fun fifo_generic_scope() = t(timeoutMs = 20_000) { scope.fifo_test() }
 
     private suspend fun CoroutineScope.fifo_test() = intent_strategy_test(strategy = Fifo, equal = true)
@@ -191,33 +183,26 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     fun lifo_test_scope() = t { lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_background_scope() = t { backgroundScope.lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_test_scope_plus_default_dispatcher() = t { (this + Default).lifo_test() }
 
     // TODO: Failed with "Last result should be presented. Expected <999>, actual <867>" :linuxX64Background
     //  https://github.com/fluxo-kt/fluxo/actions/runs/4774084419/jobs/8487545269#step:8:1139
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_background_scope_plus_default_dispatcher() = t { (backgroundScope + Default).lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_test_scope_plus_unconfined_dispatcher() = t { (this + Unconfined).lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_background_scope_plus_unconfined_dispatcher() = t { (backgroundScope + Unconfined).lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_test_scope_plus_non_parallel_dispatcher() = t { (this + NonParallelDispatcher).lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun lifo_background_scope_plus_non_parallel_dispatcher() = t { (backgroundScope + NonParallelDispatcher).lifo_test() }
 
     @Test
@@ -251,23 +236,15 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     //  :macosX64BackgroundTest
     //   https://github.com/fluxo-kt/fluxo/actions/runs/4067858739/jobs/7005714035#step:8:1109
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun ordered_lifo_test_scope_plus_default_dispatcher() = t { (this + Default).ordered_lifo_test() }
 
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun ordered_lifo_background_scope_plus_default_dispatcher() = t { (backgroundScope + Default).ordered_lifo_test() }
 
-    // TODO: Timeout of 2000ms exceeded (js, node, win)
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4780106427/jobs/8497620699#step:8:1164
     @Test
-    @IgnoreJs
     fun ordered_lifo_test_scope_plus_unconfined_dispatcher() = t { (this + Unconfined).ordered_lifo_test() }
 
-    // TODO: Timeout of 2000ms exceeded (js, node, win)
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4796400068/jobs/8532119942#step:8:1219
     @Test
-    @IgnoreJs
     fun ordered_lifo_background_scope_plus_unconfined_dispatcher() = t { (backgroundScope + Unconfined).ordered_lifo_test() }
 
     @Test
@@ -302,14 +279,9 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     //  linuxX64
     //  https://github.com/fluxo-kt/fluxo/actions/runs/4773710515/jobs/8486952812#step:10:750
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun channel_lifo_test_scope_plus_unconfined_dispatcher() = t { (this + Unconfined).channel_lifo_test() }
 
-    // TODO: Timeout of 2000ms exceeded
-    //  js, node
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4759165968/jobs/8458124296#step:8:1223
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun channel_lifo_background_scope_plus_unconfined_dispatcher() = t { (backgroundScope + Unconfined).channel_lifo_test() }
 
     @Test
@@ -417,8 +389,6 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     @Test
     fun custom_test_scope_plus_unconfined_dispatcher() = t { (this + Unconfined).custom_test() }
 
-    // TODO: Timeout of 2000ms exceeded.
-    //  :jsNodeTest local
     @Test
     fun custom_background_scope_plus_unconfined_dispatcher() = t { (backgroundScope + Unconfined).custom_test() }
 
@@ -457,14 +427,39 @@ internal class IntentStrategyTest : CoroutineScopeAwareTest() {
     // endregion
 
 
-    /** @TODO: Return wnen IntentStrategyGuardian will be ready */
     @Test
-    @Ignore // Ignore while IntentStrategyGuardian doesn't correctly verify the one-time only state access in parallel strategies.
-    fun intent_guardian_parallel_state_access_prevention() = t {
+    fun intent_guardian_catches_a_lost_update_in_parallel_intents() = t {
+        for (parallelStrategy in arrayOf(Direct, Parallel)) {
+            val container = backgroundScope.container(0) {
+                intentStrategy = parallelStrategy
+                debugChecks = true
+            }
+            val hasRead = Mutex(locked = true)
+            val otherIsDone = Mutex(locked = true)
+            var error: Throwable? = null
+            val stale = container.send {
+                val before = value
+                hasRead.unlock()
+                otherIsDone.lock()
+                error = assertFailsWith<FluxoRuntimeException> { value = before + 1 }
+                // The atomic update and a write based on a fresh read are correct.
+                updateState { it + 1 }
+                value = value + 1
+            }
+            hasRead.lock()
+            container.send { updateState { it + 10 } }.join()
+            otherIsDone.unlock()
+            stale.join()
+            assertTrue("Lost update" in error?.message.orEmpty(), "$parallelStrategy: $error")
+            assertEquals(12, container.value, "$parallelStrategy")
+            container.closeAndWait()
+        }
+    }
+
+    @Test
+    fun intent_guardian_closes_the_intent_scope() = t {
         val intent: FluxoIntent<Int, *> = intent@{
             assertTrue(value in 0..1)
-            // Parallel intent strategy requires that inputs only access or update the state at most once.
-            assertFailsWith<FluxoRuntimeException> { value }
             sideJob(key = "${Random.nextLong()}") {
                 // intent scope already closed.
                 assertFailsWith<FluxoRuntimeException> { this@intent.noOp() }

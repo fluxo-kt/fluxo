@@ -12,8 +12,7 @@ import kotlin.contracts.contract
  * A Guardian protects the integrity of the [Store] state against potential problems,
  * especially with race conditions due to parallel processing.
  *
- * Not detected: a parallel intent that reads the state and writes it later, which can lose another intent's update
- * (see [performStateAccessCheck]).
+ * With [parallelProcessing], it also catches lost updates: see [checkNoLostUpdate].
  */
 @InternalFluxoApi
 internal class IntentStrategyGuardian(
@@ -22,18 +21,38 @@ internal class IntentStrategyGuardian(
     private val intent: Any?,
     private val handler: Any,
 ) {
-    private val stateAccessed = atomic(false)
     private val sideJobPosted = atomic(false)
     private val usedProperly = atomic(false)
     private val closed = atomic(false)
 
-    fun checkStateAccess() {
+    /** Last state this handler read or wrote, or [NOT_SEEN]. Tracked only for [parallelProcessing]. */
+    private val seenState = atomic<Any?>(NOT_SEEN)
+
+    /** Remembers the [state] the handler bases its next plain write on. */
+    fun onStateSeen(state: Any?) {
         if (parallelProcessing) {
-            performStateAccessCheck()
+            seenState.value = state
         }
+    }
+
+    /**
+     * Checks a plain write (`value = …`) against the [current] state.
+     *
+     * In a parallel strategy another intent can change the state between this handler's read and its write, and the
+     * plain write would silently erase that change. Only an actual loss fails: a state still equal to the seen one, an
+     * atomic `updateState`, and a write after no read are all correct.
+     */
+    fun checkNoLostUpdate(current: Any?) {
+        val seen = seenState.value
+        check(seen === NOT_SEEN || seen == current) {
+            "Lost update: the state was changed by another intent after this one had read it, and `value = …` would erase " +
+                "that change. Use `updateState { }`, which reads and writes atomically.$info"
+        }
+    }
+
+    fun checkStateAccess() {
         checkNotClosed()
         checkNoSideJobs()
-        stateAccessed.value = true
         usedProperly.value = true
     }
 
@@ -66,14 +85,6 @@ internal class IntentStrategyGuardian(
         closed.value = true
     }
 
-
-    private fun performStateAccessCheck() {
-        // TODO: Should be fixed somehow as compareAndSet call will access state twice or more times even in normal situation
-//        check(!stateAccessed.value) {
-//            "Parallel intent strategy requires that inputs only access or update the state at most once as a " +
-//                "safeguard against race conditions.$info"
-//        }
-    }
 
     private fun checkNotClosed() {
         check(!closed.value) {
@@ -121,5 +132,9 @@ internal class IntentStrategyGuardian(
         if (!value) {
             throw FluxoRuntimeException(lazyMessage(), cause = null)
         }
+    }
+
+    private companion object {
+        private val NOT_SEEN = Any()
     }
 }

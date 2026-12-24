@@ -15,16 +15,18 @@ internal class GuardedStoreDecorator<Intent, State, SideEffect : Any>(
     override var value: State
         get() {
             guardian.checkStateAccess()
-            return super.value
+            return super.value.also(guardian::onStateSeen)
         }
         set(value) {
             guardian.checkStateUpdate()
+            guardian.checkNoLostUpdate(current = super.value)
             super.value = value
+            guardian.onStateSeen(value)
         }
 
     override fun compareAndSet(expect: State, update: State): Boolean {
         guardian.checkStateUpdate()
-        return super.compareAndSet(expect, update)
+        return super.compareAndSet(expect, update).also { if (it) guardian.onStateSeen(update) }
     }
 
     override fun send(intent: Intent): Job {

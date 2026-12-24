@@ -104,7 +104,7 @@ For `apiDump`, see Gotcha #4. `dependencyUpdates` prints "Failed to determine th
 - `kotlin.internal.LowPriorityInOverloadResolution` disambiguates `container(...)` (no-SE) vs `containerWithSideEffects(...)`. `@JvmName`/`@JsName`/`@ObjCName` rename per platform — public-API names are co-designed for JS/ObjC consumers.
 - Migration ergonomics: `accept`, `orbit`, `launch`, `async`, `state`, `stateFlow`, `reduce` are deprecated shadows so Orbit/MviKotlin code compiles with quick-fixes (`Migration.kt`, `StoreScope`). Don't add more lightly.
 - `GuaranteedEffect<T>` — exactly-once delivery via atomic `hasBeenHandled` + `handleOrResend { … }` + a re-send hook injected by the store on first publication.
-- `IntentStrategyGuardian` enforces: state access only OK before `sideJob`; **`sideJob` blocks must be last** statements of handler/bootstrapper; handlers must do "something" or call `noOp()`. It does not detect a parallel intent that reads the state and writes it later (a possible lost update): use `updateState { }` for read-modify-write. Active only when `debugChecks=true` (so always-on for pure-JVM by default — see Gotcha #2).
+- `IntentStrategyGuardian` enforces: state access only OK before `sideJob`; **`sideJob` blocks must be last** statements of handler/bootstrapper; handlers must do "something" or call `noOp()`. With a parallel strategy (the default) a plain `value = …` fails when another intent changed the state after this one read it (a lost update): use `updateState { }` for read-modify-write. Active only when `debugChecks=true` (so always-on for pure-JVM by default — see Gotcha #2).
 
 ## Code style & contribution
 
