@@ -86,6 +86,12 @@ rerun="--rerun-tasks"
 # re-reads every metadata file (artefacts whose checksum is unchanged are not downloaded again).
 # shellcheck disable=SC2086
 ./gradlew --write-verification-metadata sha256 $baseline_tasks $rerun $dry_run -Pci --console=plain --continue
+# Yarn has been seen to exit 0 without installing anything, and Gradle then reports success. Stop here, or the long build
+# below fails only at its first JS task.
+if [ -z "$dry_run" ] && [ ! -d build/js/node_modules ]; then
+  echo "Yarn installed no JS packages (build/js/node_modules is missing) although it reported success: run this again." >&2
+  exit 1
+fi
 # shellcheck disable=SC2086
 ./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml koverXmlReport -Pkover $dry_run -Pci --console=plain --continue
 
