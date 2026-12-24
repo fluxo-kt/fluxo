@@ -1,10 +1,10 @@
 package kt.fluxo.test
 
 /**
- * Marks test or suite as ignored for JS and Wasm, so what it checks is unverified there.
+ * Marks a test as ignored for JS and Wasm, so what it checks is unverified there.
  *
- * Apart from tests that block the only thread, no cause is established: the "Timeout of 2000ms exceeded" notes beside
- * the uses cite a timeout that no longer exists and expired CI logs. Reproduce before trusting such a note.
+ * Use it only for a test those platforms cannot run (it blocks their only thread or needs `runBlocking`), with that
+ * reason beside the annotation. A timeout or a flaky result is a defect to fix, not a reason to skip.
  */
 @OptionalExpectation
 @OptIn(ExperimentalMultiplatform::class)

@@ -30,7 +30,6 @@ internal class StateTest : CoroutineScopeAwareTest() {
         assertContentEquals(listOf(initialState), testStateObserver.values)
     }
 
-    // FIXME: Failed on mingwX64 target with full module testing
     @Test
     fun latest_state_emitted_on_connection() = runTest {
         val initialState = TestState()

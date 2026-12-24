@@ -2,21 +2,6 @@
 
 ### Now, in this order
 
-* [ ] **Run every fluxo-core test on every platform.** Many tests carry `@IgnoreJs`/`@IgnoreJvm`/`@IgnoreNative`
-  for 2023 CI timeouts (the whole `IntentStrategyTest` is skipped on JS/Wasm, so intent strategies never run there);
-  the notes above them cite a 2000 ms timeout that no longer exists and run logs that have expired. Re-enable each,
-  reproduce any failure under load with a current stack trace, fix the cause (see `debugIntentLabel` for one such
-  cause that was found), then delete the stale notes. Profile the suite too: some unit cases exceed 1 s only when run
-  with their class (order or contention, not a fixed wait).
-  * [ ] Write or delete the two empty tests in `ContainerExceptionHandlerTest` (`with_exception_handler_test_does_not_break`,
-    `without_exception_handler_test_does_break`): their bodies are `TODO()`, so they check nothing.
-  * [ ] Decide what debug checks must report when a parallel intent reads or updates the state more than once.
-    `IntentStrategyGuardian.performStateAccessCheck` has an empty body, because `compareAndSet` legitimately accesses the
-    state several times, and its test `intent_guardian_parallel_state_access_prevention` is ignored. The default `Direct`
-    strategy is parallel, so a lost update from a read followed by a write goes unreported by default. Then implement
-    the check and enable the test, or delete both.
-  * [ ] **Replay intent cancellation and stale side-job completion.** The intent-strategy coverage above and the planned store event stream already distinguish bootstrap cancellation, side-job restart and undelivered effects. A scheduled coroutine test can order old-job completion before and after restart or shutdown through the real store. Assert the resulting state and delivery guarantees for the selected intent strategy. Compare hand-authored schedules using the test dispatcher with generated histories where the number of interacting operations justifies them. Keep per-target checks for behaviors the deterministic dispatcher bypasses.
-    Source: [Deterministic Simulation Testing](https://martinfowler.com/articles/deterministic-simulation-testing.html). Vault: `06-topics/programming/Replay fault interleavings by controlling when effects become visible.md`.
 * [ ] **Make the benchmark allocation gate trustworthy.** Bytes per op do not repeat for identical code: the reference
   commit's own `mvi_reducer` (avgt) row reads 440304 in some CI runs and 580304 in others, against a 1 % limit, so the
   gate only warns. Find what switches a row between allocation levels (suspected: JIT escape analysis differing per

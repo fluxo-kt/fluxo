@@ -5,8 +5,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kt.fluxo.core.closeAndWait
@@ -210,5 +213,34 @@ internal class SideJobTest {
             assertEquals("b", awaitItem())
         }
         store.close()
+    }
+
+    @Test
+    fun sj_stopped_job_never_writes_after_restart_or_close() = runUnitTest {
+        for (strategy in IntentStrategyTest.ALL_STRATEGIES) {
+            val store = backgroundScope.container(0) { intentStrategy = strategy }
+            val gate = CompletableDeferred<Unit>()
+            val started = MutableStateFlow(0)
+            val jobs = mutableListOf<Job>()
+
+            // The first job is stopped by the restart, the second by closing the store. Both then get their result.
+            for (n in 1..2) {
+                store.send {
+                    jobs += sideJob("key") {
+                        started.value = n
+                        gate.await()
+                        updateState { -n }
+                    }
+                }
+                started.first { it == n }
+            }
+            store.send { updateState { 42 } }.join()
+            store.closeAndWait()
+            gate.complete(Unit)
+            jobs.forEach { it.join() }
+
+            assertEquals(2, jobs.size, "$strategy")
+            assertEquals(42, store.value, "$strategy")
+        }
     }
 }

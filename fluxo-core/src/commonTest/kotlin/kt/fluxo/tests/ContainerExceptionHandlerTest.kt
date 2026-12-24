@@ -1,9 +1,11 @@
 package kt.fluxo.tests
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
@@ -22,7 +24,6 @@ import kt.fluxo.test.getValue
 import kt.fluxo.test.runUnitTest
 import kt.fluxo.test.setValue
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -134,14 +135,25 @@ class ContainerExceptionHandlerTest {
     }
 
     @Test
-    @Ignore // Not written yet: checks nothing.
-    fun with_exception_handler_test_does_not_break() {
-        TODO()
+    fun with_exception_handler_the_parent_scope_survives_an_error() = runUnitTest {
+        var caught: Throwable? = null
+        coroutineScope {
+            val container = container(0) { onError { caught = it } }
+            container.send { throw IllegalStateException("intent error") }.join()
+            assertEquals(true, container.isActive, "Container is closed but shouldn't.")
+            container.closeAndWait()
+        }
+        assertEquals("intent error", caught?.message)
     }
 
     @Test
-    @Ignore // Not written yet: checks nothing.
-    fun without_exception_handler_test_does_break() {
-        TODO()
+    fun without_exception_handler_an_error_breaks_the_parent_scope() = runUnitTest {
+        // Not a child of TestScope: its context carries an exception handler.
+        val parent = Job()
+        val error = CompletableDeferred<Throwable?>()
+        parent.invokeOnCompletion { error.complete(it) }
+        CoroutineScope(parent).container(0) { closeOnExceptions = true }
+            .send { throw IllegalStateException("intent error") }.join()
+        assertEquals("intent error", assertIs<IllegalStateException>(error.await()).message)
     }
 }

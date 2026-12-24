@@ -26,7 +26,7 @@ import kotlin.test.assertTrue
 internal class BootstrapperTest : CoroutineScopeAwareTest() {
 
     @Test
-    @IgnoreJs
+    @IgnoreJs // No runBlocking on JS and Wasm.
     fun b_without_noOp_can_close_store_run_blocking() = runBlocking {
         var isInitialized = false
         val store = scope.container(INIT) {

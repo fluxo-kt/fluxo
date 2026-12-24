@@ -15,7 +15,6 @@ import kt.fluxo.core.closeAndWait
 import kt.fluxo.core.container
 import kt.fluxo.core.debug.debugClassName
 import kt.fluxo.core.internal.Closeable
-import kt.fluxo.test.IgnoreJs
 import kt.fluxo.test.getValue
 import kt.fluxo.test.runUnitTest
 import kt.fluxo.test.setValue
@@ -33,12 +32,6 @@ internal class SideEffectTest {
         private val BASIC_STRATEGIES = arrayOf(SideEffectStrategy.RECEIVE, SideEffectStrategy.CONSUME)
     }
 
-    // TODO: Timeout of 2000ms exceeded
-    // js, node/browser
-    // https://github.com/fluxo-kt/fluxo/actions/runs/3797488660/jobs/6458474871#step:8:897
-    // jvm, android
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4018550114/jobs/6904304918#step:8:375
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4018550114/jobs/6904304918#step:8:597
     @Test
     fun side_effects_strategies_api() {
         assertEquals("RECEIVE", SideEffectStrategy.RECEIVE.toString())
@@ -67,7 +60,6 @@ internal class SideEffectTest {
 
 
     @Test
-    @IgnoreJs
     fun side_effects_are_emitted_ordered_by_default() = runUnitTest {
         for (strategy in BASIC_STRATEGIES) {
             // Uses Fifo strategy by default, saving order of intents
@@ -151,11 +143,7 @@ internal class SideEffectTest {
         container.closeAndWait()
     }
 
-    // TODO: Timeout of 2000ms exceeded
-    //  :jsNodeTest win CI
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4795937502/jobs/8531106215#step:8:1158
     @Test
-    @IgnoreJs
     fun only_new_side_effects_are_emitted_when_resubscribing() = runUnitTest {
         val container = backgroundScope.container<Unit, Int>(Unit)
         val flow = container.sideEffectFlow

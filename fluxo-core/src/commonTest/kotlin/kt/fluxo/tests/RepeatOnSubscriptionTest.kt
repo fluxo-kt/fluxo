@@ -14,9 +14,6 @@ import kt.fluxo.core.intent
 import kt.fluxo.core.repeatOnSubscription
 import kt.fluxo.core.updateState
 import kt.fluxo.test.CoroutineScopeAwareTest
-import kt.fluxo.test.IgnoreJs
-import kt.fluxo.test.IgnoreJvm
-import kt.fluxo.test.IgnoreNative
 import kt.fluxo.test.runUnitTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -49,7 +46,6 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
     // :testReleaseUnitTest
     // :jsNodeTest
     @Test
-    @IgnoreJs // TODO: Can we fix it for JS?
     fun repeatOnSubscription_mechanics() = runUnitTest {
         val sideEffectsStrategies = arrayOf(
             SideEffectStrategy.RECEIVE,
@@ -127,8 +123,6 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
     //  https://github.com/fluxo-kt/fluxo/actions/runs/4756275550/jobs/8451589421#step:8:483
     //  https://github.com/fluxo-kt/fluxo/actions/runs/4759202632/jobs/8458210085#step:8:1318
     @Test
-    @IgnoreNative
-    @IgnoreJvm
     fun test_does_not_hang_when_using_repeatOnSubscription() = runUnitTest {
         val host = TestMiddleware()
 

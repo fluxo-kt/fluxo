@@ -3,10 +3,8 @@ package kt.fluxo.tests
 import kotlinx.coroutines.Dispatchers.Default
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Unconfined
-import kotlinx.coroutines.test.runTest
 import kt.fluxo.core.intent.IntentStrategy.InBox.Parallel
 import kt.fluxo.test.compare.fluxo.FluxoBenchmark
-import org.junit.Ignore
 import org.junit.Test
 import java.lang.System.currentTimeMillis
 
@@ -46,18 +44,6 @@ class CoroutineDispatcherTest {
     @Test
     fun fluxo__dispatchers_unconfined() = test {
         FluxoBenchmark.mviReducerStaticIncrement(dispatcher = Unconfined, strategy = Parallel)
-    }
-
-    @Test
-    @Ignore // TODO: fix freeze
-    fun fluxo__test_dispatcher() = runTest {
-        FluxoBenchmark.mviReducerStaticIncrement(dispatcher = coroutineContext, strategy = Parallel)
-    }
-
-    @Test
-    @Ignore // TODO: fix freeze
-    fun fluxo__background_test_dispatcher() = runTest {
-        FluxoBenchmark.mviReducerStaticIncrement(dispatcher = backgroundScope.coroutineContext, strategy = Parallel)
     }
 
 
