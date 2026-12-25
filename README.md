@@ -1,7 +1,7 @@
 # Fluxo
 
 ![Stability: Alpha](https://kotl.in/badges/alpha.svg)
-[![Snapshot Version](https://img.shields.io/badge/dynamic/xml?color=666&logo=apachemaven&labelColor=c71a36&label=&query=%2F%2Fversion%5Blast%28%29%5D&url=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Ffluxo-kt%2Ffluxo-core%2Fmaven-metadata.xml)](https://central.sonatype.com/repository/maven-snapshots/io/github/fluxo-kt/fluxo-core)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.fluxo-kt/fluxo-core?logo=apachemaven&labelColor=c71a36&color=666)](https://central.sonatype.com/artifact/io.github.fluxo-kt/fluxo-core)
 [![Kotlin Version][badge-kotlin]][badge-kotlin-link]
 [![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/fluxo-kt/fluxo/branch/dev/graph/badge.svg?token=LKCNVWR8QC)](https://codecov.io/gh/fluxo-kt/fluxo)
@@ -24,13 +24,35 @@
 If you need predictable unidirectional data flow (`UDF`) or deterministic control over your state changes,
 **Fluxo** will get you covered!
 
-**⚠ Work-In-Progress**, first release is coming. **API isn’t stable yet!**
+**⚠ Alpha: the API isn’t stable yet!** Any release before 1.0 can break it.
 
 ### Requirements
 
 Fluxo currently requires JDK 17+ and Android API 21+. Its functions are inlined into your code, so compile for JVM 17 too: the Android Gradle plugin defaults to 11, set `compileOptions` source and target compatibility to `JavaVersion.VERSION_17`. JVM and Android consumers need Kotlin 2.3+; JS, Wasm and Native consumers need Kotlin 2.4+ (klib artefacts carry the ABI of the Kotlin 2.4 compiler that builds them).
 
-### TLDR: use any commit via JitPack
+### Install
+
+```kotlin
+implementation("io.github.fluxo-kt:fluxo-core:0.1.0")
+// For common data states
+implementation("io.github.fluxo-kt:fluxo-data:0.1.0")
+```
+Both are on Maven Central: `repositories { mavenCentral() }` in `settings.gradle.kts`.
+
+<details>
+<summary>Toml</summary>
+
+```toml
+[versions]
+fluxo = "0.1.0"
+
+[libraries]
+fluxo-core = { module = "io.github.fluxo-kt:fluxo-core", version.ref = "fluxo" }
+fluxo-data = { module = "io.github.fluxo-kt:fluxo-data", version.ref = "fluxo" }
+```
+</details>
+
+### Any commit via JitPack
 
 JitPack builds the libraries from a commit on its first request. That build takes minutes, longer than Gradle's
 HTTP timeout, so the first resolution of a new commit can fail; it succeeds once the build has finished
@@ -42,35 +64,6 @@ implementation("com.github.fluxo-kt.fluxo:fluxo-core:<commit>")
 implementation("com.github.fluxo-kt.fluxo:fluxo-data:<commit>")
 // in `settings.gradle.kts`: repositories { maven("https://jitpack.io") }
 ```
-
-### SNAPSHOT artefacts (not published yet)
-[![Latest snapshot](https://img.shields.io/badge/dynamic/xml?color=f68244&logo=gradle&label=Latest%20snapshot&query=%2F%2Fversion%5Blast%28%29%5D&url=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Ffluxo-kt%2Ffluxo-core%2Fmaven-metadata.xml)](https://central.sonatype.com/repository/maven-snapshots/io/github/fluxo-kt/fluxo-core/maven-metadata.xml)
-<br>Each push to `main` will publish a snapshot whose version names its commit, `0.1-<short commit>-SNAPSHOT` (the badge shows the latest), to the Central Portal snapshot repository once the namespace enables snapshots; until then these coordinates do not resolve.
-
-```kotlin
-implementation("io.github.fluxo-kt:fluxo-core:0.1-<short commit>-SNAPSHOT")
-// For common data states
-implementation("io.github.fluxo-kt:fluxo-data:0.1-<short commit>-SNAPSHOT")
-```
-```kotlin
-// in `settings.gradle.kts` of the project
-repositories {
-  maven("https://central.sonatype.com/repository/maven-snapshots/")
-}
-```
-<details>
-<summary>Toml</summary>
-
-```toml
-[versions]
-fluxo = "0.1-<short commit>-SNAPSHOT"
-
-[libraries]
-fluxo-core = { module = "io.github.fluxo-kt:fluxo-core", version.ref = "fluxo" }
-fluxo-data = { module = "io.github.fluxo-kt:fluxo-data", version.ref = "fluxo" }
-```
-</details>
-
 
 ### Code examples
 

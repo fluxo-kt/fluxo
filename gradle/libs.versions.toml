@@ -10,7 +10,7 @@
 
 # Published version of the fluxo libraries. The harness reads only the catalog key named `version`
 # (FluxoConfigurationExtension); any other key name publishes as `unspecified`. Bump for a release.
-version = "0.1.0-SNAPSHOT"
+version = "0.1.0"
 
 # Android API 21 is the project floor.
 androidMinSdk = "21"
