@@ -1,11 +1,8 @@
 name: Baselines
 
-# Regenerates committed baselines on a PR and pushes them onto the PR head:
-# - Dependabot Gradle PRs, automatically: `./updateBaselines --deps-only` (verification-metadata SHA-256 pins,
-#   dependency-guard snapshots, yarn locks). API dumps are not regenerated there: an ABI change caused by a
-#   dependency must stay visible for review.
-# - Any same-repo PR, when a maintainer adds the `baseline-regen` label (create the label once): full
-#   `./updateBaselines`, API dumps included; adding the label is the review consent.
+# Regenerates the committed baselines of a Dependabot Gradle PR (`./updateBaselines --deps-only`: verification-metadata
+# SHA-256 pins, dependency-guard snapshots, yarn locks) and pushes them onto the PR head. API dumps are not
+# regenerated: an ABI change caused by a dependency must stay visible for review.
 #
 # Security (the regen executes the PR's build logic and freshly bumped dependencies, with checksum verification off
 # because it is writing the checksums):
@@ -22,19 +19,17 @@ name: Baselines
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
 
 permissions: {}
 
 jobs:
   regen:
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository && (
-        (github.event.action != 'labeled' &&
-          github.event.pull_request.user.login == 'dependabot[bot]' &&
-          startsWith(github.event.pull_request.head.ref, 'dependabot/gradle/')) ||
-        (github.event.action == 'labeled' && github.event.label.name == 'baseline-regen'))
-    # Job-level, so events whose job is skipped (e.g. Dependabot adding its own labels) never cancel a running regen.
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/gradle/')
+    # Job-level, so an event whose job is skipped never cancels a running regen.
     concurrency:
       group: baselines-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -65,17 +60,14 @@ jobs:
           cache-read-only: true
 
       - name: Regenerate baselines
-        env:
-          MODE: ${{ github.event.action == 'labeled' && 'full' || '--deps-only' }}
-        run: |
-          if [ "$MODE" = full ]; then ./updateBaselines; else ./updateBaselines --deps-only; fi
+        run: ./updateBaselines --deps-only
 
       - name: Collect baseline patch
         id: diff
         run: |
           git add -A
           git diff --staged --binary -- gradle/verification-metadata.xml ':(glob)**/dependencies/*.txt' \
-            ':(glob)**/yarn.lock' ':(glob)**/api/**' > baselines.patch
+            ':(glob)**/yarn.lock' > baselines.patch
           if [ -s baselines.patch ]; then echo changed=true >> "$GITHUB_OUTPUT"; else echo "::notice::Baselines unchanged."; fi
 
       - name: Upload baseline patch
@@ -121,7 +113,7 @@ jobs:
         run: |
           # The patch comes from a job that ran untrusted code: refuse any path that is not a baseline file.
           bad=$(git apply --numstat "$PATCH" | cut -f3 | grep -v -E \
-            '^(gradle/verification-metadata\.xml|([^/]+/)*dependencies/[^/]+\.txt|(\.kotlin-js-store|kotlin-js-store/wasm)/yarn\.lock|[^/]+/api/.+)$' || true)
+            '^(gradle/verification-metadata\.xml|([^/]+/)*dependencies/[^/]+\.txt|(\.kotlin-js-store|kotlin-js-store/wasm)/yarn\.lock)$' || true)
           if [ -n "$bad" ]; then echo "::error::Patch touches non-baseline paths:"; echo "$bad"; exit 1; fi
           git apply --index "$PATCH"
 

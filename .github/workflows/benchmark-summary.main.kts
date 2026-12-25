@@ -8,9 +8,14 @@ import java.util.regex.Pattern
 
 // JMH `results.txt` column splitter: any whitespace except after a σ-marker.
 // The replacement char `�` covers Windows-host encoding fallouts where '±' lost
-// its glyph (see actions run 3840763260). Hoisted so the summary + baseline-gate
-// paths can't diverge on this pattern.
+// its glyph (see actions run 3840763260). Shared by both reports.
 val splitRegex = Pattern.compile("(?i)(?<![±�])\\s+", Pattern.UNICODE_CHARACTER_CLASS or Pattern.UNICODE_CASE).toRegex()
+
+// Without arguments: the speed table. With `--allocation`: the comparison with the reference commit.
+if ("--allocation" in args) {
+    compareAllocation()
+    System.exit(0)
+}
 
 // JMH results summary
 try {
@@ -49,7 +54,7 @@ try {
         val resultsByClass = text.lineSequence().drop(1).mapNotNull l@{ line ->
             // JMH formats numbers in the host locale (`0,105` on a comma-decimal machine) and never groups thousands.
             val l = line.trim().replace(',', '.')
-            // Profiler rows (`Benchmark:gc.alloc.rate.norm`) are not benchmarks: the regression gate below reads them.
+            // Profiler rows (`Benchmark:gc.alloc.rate.norm`) are not benchmarks: `compareAllocation` reads them.
             if (l.isEmpty() || ':' in l.substringBefore(' ')) {
                 return@l null
             }
@@ -273,99 +278,46 @@ try {
 fun Int.enPlural(one: String, other: String): String = (if (this == 1) one else other).format(this)
 
 
-// Fluxo regression gate: bytes allocated per operation (`:gc.alloc.rate.norm`) by this commit's Fluxo rows
-// (`results-allocation.txt`), against the same rows built from benchmark.yml's JMH_REFERENCE commit in the same job
-// (`results-reference.txt`). Both runs switch the JIT's escape analysis off (`jmh_exact_allocation` in
-// benchmarks/jmh/build.gradle.kts), which makes the number repeat for identical code; with it on, rows jump between levels.
-// Why allocation, not time: time on a shared CI runner is noise. Identical code measured twice in one job differed by
-// 22–81 % on macOS (run 37687829186) and by 3× on a loaded workstation, so any time threshold either fails at random or
-// misses real slowdowns. Extra allocation is how coroutine state code usually gets slower.
-// Missing or unreadable results fail too. Not seen: a slowdown that allocates nothing (the time table above shows it), and
-// an object nothing reads, which the JIT deletes anyway. A stored 24-byte object per intent reads +6 to +17 %.
-// Why a reference build in the same job, not stored numbers: allocation shifts with the JDK and the coroutines version,
-// so a stored number goes stale on every toolchain bump, while both sides of a same-job comparison move together.
-// Enabled by JMH_REFERENCE_CHECK=1 (benchmark.yml), so local runs only print the table above.
-if (System.getenv("JMH_REFERENCE_CHECK")?.lowercase(Locale.US) in arrayOf("1", "true")) {
-    run {
-        try {
-            data class Row(val benchmark: String, val mode: String, val score: BigDecimal, val error: BigDecimal)
+// Fails when this commit allocates more bytes per operation than benchmark.yml's JMH_REFERENCE commit, measured in the
+// same job. Both runs switch the JIT's escape analysis off (`jmh_exact_allocation` in benchmarks/jmh/build.gradle.kts),
+// which makes the number repeat for identical code; with it on, rows jump between levels.
+// Why allocation, not time: identical code measured twice in one job differed by 22–81 % on macOS (run 37687829186) and
+// by 3× on a loaded workstation. Extra allocation is how coroutine state code usually gets slower.
+// Not seen: a slowdown that allocates nothing. A stored 24-byte object per intent reads +6 to +17 %.
+// Why a reference build, not stored numbers: allocation shifts with the JDK and the coroutines version, so a stored number
+// goes stale on every toolchain bump, while both sides of a same-job comparison move together.
+fun compareAllocation() {
+    // Columns of a single measurement: Benchmark Mode Score Units. JMH prints the host locale's decimal separator.
+    fun rows(name: String): Map<String, BigDecimal> =
+        File("benchmarks/jmh/build/results/jmh/$name").readLines()
+            .map { it.trim().replace(',', '.').split(splitRegex) }
+            .filter { ":gc.alloc.rate.norm" in it[0] }
+            .associate { it[0].substringBefore(':') to it[it.size - 2].toBigDecimal() }
 
-            // Columns: Benchmark Mode [Cnt] Score [± Error] Units. Cnt and Error are absent for a single measurement.
-            fun File.rows(): List<Row> = readText().lineSequence().drop(1).mapNotNull { line ->
-                val parts = line.trim().replace(',', '.').split(splitRegex) // Comma decimals: see the table parser above.
-                if (parts.size < 4) return@mapNotNull null
-                val errorAt = parts.indexOfFirst { it.startsWith('±') || it.startsWith('�') }
-                val scoreAt = if (errorAt > 0) errorAt - 1 else parts.size - 2
-                val score = parts[scoreAt].toBigDecimalOrNull() ?: return@mapNotNull null
-                // JMH right-aligns the error, so after a padded '±' it arrives as the next token.
-                val errorText = if (errorAt > 0) parts[errorAt].drop(1).trim().ifEmpty { parts.getOrElse(errorAt + 1) { "" } } else ""
-                val error = errorText.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                Row(parts[0], parts[1].lowercase(Locale.US), score, error)
-            }.toList()
+    val reference = rows("results-reference.txt")
+    val current = rows("results-allocation.txt")
+    val compared = current.keys intersect reference.keys
+    check(compared.isNotEmpty()) { "No benchmark is in both results, so nothing was compared: ${current.keys}, ${reference.keys}" }
 
-            val dir = "benchmarks/jmh/build/results/jmh"
-            val currentFile = File("$dir/results-allocation.txt")
-            val referenceFile = File("$dir/results-reference.txt")
-            for (f in arrayOf(currentFile, referenceFile)) {
-                if (!f.exists()) {
-                    System.err.println("[reference-check] no ${f.path}: the allocation run did not complete (see its step log)")
-                    System.exit(1)
-                }
-            }
-            val alloc = ":gc.alloc.rate.norm"
-            val reference = referenceFile.rows().filter { it.benchmark.endsWith(alloc) }.associateBy { it.benchmark to it.mode }
-            val current = currentFile.rows().filter { it.benchmark.endsWith(alloc) }
-
-            val bd100 = BigDecimal(100)
-            // Compares means and ignores the error column. 1 % is far below an added object per intent.
-            val tolerance = BigDecimal("0.01")
-            data class Verdict(val row: Row, val ref: Row, val passes: Boolean, val note: String)
-            val verdicts = current.mapNotNull { c ->
-                val r = reference[c.benchmark to c.mode] ?: return@mapNotNull null
-                val delta = c.score - r.score
-                val deltaPct = if (r.score.signum() != 0) delta.divide(r.score, 6, RoundingMode.HALF_UP) else BigDecimal.ZERO
-                // One-sided: only more allocation fails; less is reported.
-                val passes = deltaPct <= tolerance
-                val pctStr = deltaPct.multiply(bd100).setScale(2, RoundingMode.HALF_UP)
-                Verdict(c, r, passes, "${if (delta.signum() > 0) "+" else ""}$pctStr%")
-            }
-            if (verdicts.isEmpty()) {
-                System.err.println(
-                    "[reference-check] no rows match between ${currentFile.name} (${current.size}) and " +
-                        "${referenceFile.name} (${reference.size}); refusing to pass silently",
-                )
-                System.exit(1)
-            }
-
-            val failed = verdicts.filterNot { it.passes }
-            println()
-            val referenceCommit = System.getenv("JMH_REFERENCE")?.take(10)
-            println("### Fluxo allocation vs reference $referenceCommit (${verdicts.size} compared, ${failed.size} above the limit)")
-            println()
-            println("| Benchmark | Mode | Current B/op | Reference B/op | Δ | Verdict |")
-            println("|-----------|:----:|-------------:|---------------:|--:|:-------:|")
-            for (v in verdicts) {
-                val name = v.row.benchmark.removeSuffix(alloc)
-                println("| `$name` | ${v.row.mode} | ${v.row.score} | ${v.ref.score} | ${v.note} | ${if (v.passes) "✅" else "❌"} |")
-            }
-            if (failed.isNotEmpty()) {
-                for (v in failed) {
-                    val change = "${v.row.score} B/op vs reference ${v.ref.score}, ${v.note}"
-                    System.err.println("::error::[reference-check] ${v.row.benchmark} (${v.row.mode}): $change")
-                }
-                val explanation = "Rows marked ❌ allocate more than 1% above the reference. Find the added allocation and " +
-                    "remove it. If it is intended, say why in the commit that moves JMH_REFERENCE in benchmark.yml to it."
-                println()
-                println(explanation)
-                System.err.println("[reference-check] $explanation")
-                System.exit(1)
-            }
-            System.err.println("[reference-check] all ${verdicts.size} rows within the gate")
-        } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
-            System.err.println("[reference-check] unexpected error: $e")
-            @Suppress("PrintStackTrace")
-            e.printStackTrace(System.err)
-            System.exit(1)
-        }
+    println("### Fluxo allocation vs ${System.getenv("JMH_REFERENCE")?.take(10)}")
+    println()
+    println("| Benchmark | Current B/op | Reference B/op | Δ |")
+    println("|-----------|-------------:|---------------:|--:|")
+    // 1 % is far below one added object per intent.
+    val limit = BigDecimal("1.01")
+    val failed = compared.filter { name ->
+        val now = current.getValue(name)
+        val before = reference.getValue(name)
+        val percent = (now - before).multiply(BigDecimal(100)).divide(before, 2, RoundingMode.HALF_UP)
+        val fails = now > before * limit
+        println("| `$name` | $now | $before | $percent% ${if (fails) "❌" else "✅"} |")
+        fails
+    }
+    if (failed.isNotEmpty()) {
+        System.err.println(
+            "::error::These benchmarks allocate over 1% more than the reference commit: $failed. Find the added allocation and " +
+                "remove it. If it is intended, say why in the commit that moves JMH_REFERENCE in benchmark.yml.",
+        )
+        System.exit(1)
     }
 }

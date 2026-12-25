@@ -5,8 +5,6 @@ on:
     # Dependabot alerts are computed from the default branch's submitted graph.
     branches: [ dev ]
     paths-ignore:
-      - '**-check.yml'
-      - '**-validation.yml'
       - '**.*ignore'
       - '**.api'
       - '**.kt'
@@ -38,22 +36,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up JDKs
-        uses: Wandalen/wretry.action@e68c23e6309f2871ca8ae4763e7629b9c258e1ea # v3.8.0
-        timeout-minutes: 5
-        with:
-          action: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-          with: |
-            cache: gradle
-            distribution: temurin
-            # 17: compile/test toolchain (javaLangTarget); 25 last = JAVA_HOME, the Gradle daemon JDK.
-            java-version: |
-              17
-              25
-          attempt_limit: 3
-          attempt_delay: 2000
-
-      - name: Disable configuration cache
-        run: sed -i 's/org.gradle.configuration-cache=true/org.gradle.configuration-cache=false/' gradle.properties
+        uses: ./.github/actions/set-up-jdks
 
       # The verification metadata also covers init-script classpaths, so the action's own init plugin (its version
       # is chosen inside the action, so it cannot be pinned) fails strict verification. Trust exactly that
@@ -72,4 +55,4 @@ jobs:
           cache-read-only: true
           # The action passes -Dorg.gradle.dependency.verification=off, which overrides GRADLE_OPTS (the
           # settings.gradle.kts CI guard then fails the build). The last -D wins, so this restores strict.
-          additional-arguments: -Dorg.gradle.dependency.verification=strict
+          additional-arguments: -Dorg.gradle.dependency.verification=strict -Dorg.gradle.configuration-cache=false

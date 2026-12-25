@@ -1,5 +1,5 @@
 # JitPack builds fluxo from any commit on request, for consumers who need unreleased code: add the
-# https://jitpack.io repository and depend on com.github.fluxo-kt.fluxo:<module>:<commit>. Releases and snapshots
+# https://jitpack.io repository and depend on com.github.fluxo-kt.fluxo:<module>:<commit>. Releases
 # are published to Maven Central; root build.gradle.kts switches to JitPack's coordinates when JITPACK=true.
 jdk:
   # Runs the Gradle launcher (Gradle 9 needs 17+) and is the JVM toolchain the libraries compile against.

@@ -14,13 +14,7 @@ name: Kotlin pre-release
 #   (the resolved graph differs from the committed snapshots).
 
 on:
-  push:
-    branches: [ dev ]
-    paths-ignore:
-      - '**.md'
-      - '**.txt'
   schedule:
-    # Weekly, so a new pre-release is picked up even without pushes.
     - cron: '0 5 * * 1'
   workflow_dispatch:
 

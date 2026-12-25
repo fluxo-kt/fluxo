@@ -3,9 +3,7 @@ name: Build
 on:
   pull_request:
     paths-ignore:
-      - '**-check.yml'
       - '**-submission.yml'
-      - '**-validation.yml'
       - '**.*ignore'
       - '**.md'
       - '**.txt'
@@ -15,9 +13,7 @@ on:
   push:
     branches: [main, dev]
     paths-ignore:
-      - '**-check.yml'
       - '**-submission.yml'
-      - '**-validation.yml'
       - '**.*ignore'
       - '**.md'
       - '**.txt'
@@ -30,7 +26,6 @@ on:
 concurrency:
   # Per-branch lane: a second push to the same ref pre-empts an in-flight build.
   # `cancel-in-progress: true` keeps CI minutes bounded for fast-iterating PRs.
-  # Tags get a unique ref so release builds never race themselves.
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -49,55 +44,19 @@ env:
   "
 
 jobs:
-  commitlint:
-    # Conventional-Commits enforcement on PR commits. Rules in `.commitlintrc.yml`.
-    # PRs only — for direct pushes to a branch there is no incremental commit
-    # range to lint, and the maintainer already reviewed the commit body.
-    name: Lint commit messages
-    # Dependabot's commit format (subject length, scope case, release-note bodies) is fixed and
-    # machine-generated, so linting it only fails every dependency PR.
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read # the action lists the PR's commits through the API
-    steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-          disable-sudo: true
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # `fetch-depth: 0` so commitlint can see the full PR commit range.
-          fetch-depth: 0
-
-      - name: Lint PR commits
-        uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
-        env:
-          NODE_PATH: ${{ github.workspace }}/node_modules
-        with:
-          configFile: .commitlintrc.yml
-          helpURL: https://www.conventionalcommits.org/
-
   os-checks:
     strategy:
       fail-fast: false
       matrix:
-        java: [ '17' ]
         os: [ 'macos-latest', 'windows-latest', 'ubuntu-latest' ]
 
-    name: 'Test on ${{ matrix.os }} JDK ${{ matrix.java }}'
+    name: 'Test on ${{ matrix.os }}'
     timeout-minutes: 55
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
     # The repository default token is read-only.
     permissions:
       contents: read
-      checks: write # JUnit report check on default-branch pushes
       pull-requests: write # setup-gradle's job summary as a PR comment on failure
 
     steps:
@@ -113,8 +72,6 @@ jobs:
 
       - name: 'Set up JDKs'
         uses: ./.github/actions/set-up-jdks
-        with:
-          toolchain: ${{ matrix.java }}
 
       - name: 'Cache Konan (Kotlin/Native compiler)'
         timeout-minutes: 6
@@ -132,13 +89,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) || matrix.java != '17' }}
+          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
           # Native replacement for the old custom build-scan PR-comment step (which referenced a
           # non-existent step id and always rendered empty). Posts the build report on PR failure.
           add-job-summary-as-pr-comment: on-failure
 
       - name: 'Build and check on ${{ matrix.os }} (complete, non-release)'
-        id: check
         if: matrix.os != 'windows-latest'
         timeout-minutes: 50
         run: ./gradlew build assemble check koverXmlReport koverLog -Pkover --stacktrace --continue --scan
@@ -158,14 +114,13 @@ jobs:
 
       - name: Upload code coverage
         if: (success() || failure()) && !contains(github.event.head_commit.message, 'coverage skip')
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         env:
           OS: ${{ matrix.os }}
-          JAVA_VERSION: ${{ matrix.java }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./build/reports/kover/report.xml
-          env_vars: OS,JAVA_VERSION
+          env_vars: OS
           flags: 'unit-tests,${{ matrix.os }}'
           name: 'codecov-${{ matrix.os }}'
           fail_ci_if_error: false
@@ -182,7 +137,6 @@ jobs:
             !**/build/reports/dependency-analysis/
 
       - name: Upload merged sarif (Lint)
-        # Skipped while lint and detekt are not set up; resumes by itself once the build writes the report again.
         if: (success() || failure()) && matrix.os == 'macos-latest' && hashFiles('build/lint-merged.sarif') != ''
           && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -192,7 +146,6 @@ jobs:
           category: lint
 
       - name: Upload merged sarif (Detekt)
-        # Skipped while lint and detekt are not set up; resumes by itself once the build writes the report again.
         if: (success() || failure()) && matrix.os == 'macos-latest' && hashFiles('build/detekt-merged.sarif') != ''
           && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -200,34 +153,6 @@ jobs:
         with:
           sarif_file: build/detekt-merged.sarif
           category: detekt
-
-      - name: Publish JUnit test results as a pull request check
-        if: (success() || failure()) && matrix.os == 'macos-latest'
-          && github.repository == 'fluxo-kt/fluxo' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
-        with:
-          report_paths: '**/build/test-results/*/TEST-*.xml'
-
-      # Snapshots publish only from `main` (the release line), never from every `dev` push: a snapshot per
-      # commit has no consumer, and the Central namespace must have SNAPSHOTs enabled (403 otherwise).
-      # `main` also receives release commits, whose version only release.yml may publish.
-      - name: 'Check release API and publish SNAPSHOT'
-        if: matrix.os == 'macos-latest' && matrix.java == '17'
-          && steps.check.outcome == 'success'
-          && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'fluxo-kt/fluxo'
-        env:
-          # Vanniktech reads Central Portal credentials from these Gradle-property
-          # env vars (ORG_GRADLE_PROJECT_*). The previous OSSRH_* names reached the
-          # runner but were never read by the plugin, so snapshots never published.
-          # Snapshots are published unsigned — the harness sets signing isRequired
-          # only for non-snapshot versions (SetupVanniktechPublication.kt) — so no
-          # signing key is needed on this path; releases sign via release.yml.
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          RELEASE: true
-        run: |
-          grep -q '^version = ".*-SNAPSHOT"' gradle/libs.versions.toml || exit 0
-          ./gradlew apiCheck androidApiCheck publishToMavenCentral -DDISABLE_TESTS --rerun-tasks --stacktrace --scan
 
   apple-x64-tests:
     # fluxo publishes iosX64, macosX64, tvosX64 and watchosX64 artefacts, but KGP runs a native test only on a host

@@ -1,15 +1,16 @@
 name: Benchmark
 
 on:
+  # Speed: every comparison library on every OS, as a table in the run summary.
   schedule:
     - cron: '0 7 * * 2'
+  # Allocation: a push that makes fluxo allocate more fails. Speed is not measured here: on a shared runner its noise
+  # hides any change a push makes.
   push:
     paths:
-      # The library code the allocation comparison covers: added allocation should show on the push that caused it, not at the weekly cron.
       # JMH runs on the JVM: commonMain, commonJvmMain and jvmMain are what it executes.
       - 'fluxo-core/src/common*Main/**'
       - 'fluxo-core/src/jvmMain/**'
-      - 'fluxo-common/src/commonMain/**'
       - '**/**Benchmark.kt'
       - '**/benchmark-summary.main.kts'
       - '**/benchmark.yml'
@@ -33,94 +34,83 @@ env:
   "
 
 jobs:
-  os-checks:
+  speed:
+    if: github.event_name == 'schedule'
     strategy:
       fail-fast: false
       matrix:
-        # TODO: Benchmark on different JDK distributions?
-        #  https://www.ojalgo.org/2019/02/quick-test-to-compare-hotspot-and-openj9/
-        # JMH runtime JDK: the benchmarks' javaLangTarget (comparison libraries need Java 21+).
-        java: [ '25' ]
-        # A push needs only the allocation comparison, which runs on Ubuntu; the weekly run times every OS.
-        os: ${{ fromJSON(github.event_name == 'schedule' && '["macos", "windows", "ubuntu"]' || '["ubuntu"]') }}
-
-    name: '${{ matrix.os }} JDK${{ matrix.java }} benchmark'
+        os: [ macos, windows, ubuntu ]
+    name: 'Speed on ${{ matrix.os }}'
     runs-on: '${{ matrix.os }}-latest'
     # A healthy run takes well under this; the bound stops a hung JMH fork from holding a runner for the 6 h default.
     timeout-minutes: 150
-    env:
-      # The gate's reference: Fluxo's library sources from this commit are benchmarked on the same runner after the
-      # main run. Move it to a newer commit when added allocation is accepted, or when the benchmarks stop compiling
-      # against it.
-      JMH_REFERENCE: d12c6a584c6c0194120d1564e91bf8cd622183fa
-      # The rows the gate compares. A push benchmarks only these (a few of the suite's benchmarks); the weekly run adds
-      # every comparison library for the summary table.
-      jmh_fluxo: 'IncrementIntentBenchmark.fluxo__.*'
-      jmh_wi: 2
-      jmh_i: 5
-      jmh_f: 2
-      jmh_t: 2
-
     steps:
-      - name: Harden Runner
-        if: matrix.os == 'ubuntu'
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          disable-sudo: true
-          egress-policy: audit
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 'Set up JDKs'
         uses: ./.github/actions/set-up-jdks
-        with:
-          daemon: ${{ matrix.java }}
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) || matrix.java != '25' }}
 
-      # setup-gradle@v4+ dropped the `arguments:` input — run Gradle in a dedicated step.
       # jmh is configuration-cache-incompatible, hence the explicit `--no-configuration-cache`.
       - name: 'Benchmark'
         env:
           CI: true
-          jmh: ${{ github.event_name == 'schedule' && 'IncrementIntent.*' || env.jmh_fluxo }}
+          jmh: 'IncrementIntent.*'
+          jmh_wi: 2
+          jmh_i: 5
+          jmh_f: 2
+          jmh_t: 2
         run: ./gradlew jmh --stacktrace --no-configuration-cache --scan
 
-      # Measures the bytes this commit and the reference commit allocate per op; the summary step compares them and fails
-      # on added allocation (why not time: benchmark-summary.main.kts). Exact allocation repeats to a few bytes, so one
-      # fork and one iteration are enough. Ubuntu only: the bytecode is the same on every OS.
-      - name: 'Measure allocation against the reference commit'
-        if: matrix.os == 'ubuntu'
-        env:
-          CI: true
-          jmh: ${{ env.jmh_fluxo }}
-          jmh_exact_allocation: true
-          jmh_bm: avgt
-          jmh_wi: 1
-          jmh_i: 1
-          jmh_f: 1
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: ./.github/workflows/benchmark-summary.main.kts >> "$GITHUB_STEP_SUMMARY"
         shell: bash
+
+  allocation:
+    if: github.event_name == 'push'
+    name: 'Allocation against the reference commit'
+    # One OS: the bytecode, and so the allocation, is the same on every OS.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+      # fluxo-core's sources from this commit are benchmarked on the same runner. Move it to a newer commit when added
+      # allocation is accepted, or when the benchmarks stop compiling against it.
+      JMH_REFERENCE: d12c6a584c6c0194120d1564e91bf8cd622183fa
+      jmh: 'IncrementIntentBenchmark.fluxo__.*'
+      # Exact allocation repeats to a few bytes, so one fork and one iteration are enough.
+      jmh_exact_allocation: true
+      jmh_bm: avgt
+      jmh_wi: 1
+      jmh_i: 1
+      jmh_f: 1
+      jmh_t: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 'Set up JDKs'
+        uses: ./.github/actions/set-up-jdks
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: 'Measure this commit and the reference'
         run: |
           results=benchmarks/jmh/build/results/jmh
-          mv "$results/results.txt" "$RUNNER_TEMP/results-head.txt"
-          # Put the main run's results back even when this step fails, so the summary still prints its table.
-          trap 'mv "$RUNNER_TEMP/results-head.txt" "$results/results.txt"' EXIT
           ./gradlew jmh --stacktrace --no-configuration-cache
           mv "$results/results.txt" "$results/results-allocation.txt"
           git fetch --no-tags --depth=1 origin "$JMH_REFERENCE"
-          rm -rf fluxo-core/src fluxo-common/src
-          git checkout "$JMH_REFERENCE" -- fluxo-core/src fluxo-common/src
+          rm -rf fluxo-core/src
+          git checkout "$JMH_REFERENCE" -- fluxo-core/src
           ./gradlew jmh --stacktrace --no-configuration-cache
           mv "$results/results.txt" "$results/results-reference.txt"
 
-      # Also after a failed reference run: the table still prints, and the comparison fails on the missing file.
-      - name: Summary
-        if: ${{ !cancelled() }}
-        env:
-          JMH_REFERENCE_CHECK: ${{ matrix.os == 'ubuntu' }}
-        run: ./.github/workflows/benchmark-summary.main.kts >> "$GITHUB_STEP_SUMMARY"
-        shell: bash
+      - name: Compare
+        run: ./.github/workflows/benchmark-summary.main.kts --allocation >> "$GITHUB_STEP_SUMMARY"

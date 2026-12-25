@@ -6,7 +6,8 @@ maven-publish](https://github.com/vanniktech/gradle-maven-publish-plugin) — th
 `oss.sonatype.org` path is retired (shut down 2025-06-30) and must not be reintroduced.
 
 The single source of truth for the published version is the `version` key in
-`gradle/libs.versions.toml`. A `-SNAPSHOT` suffix marks a snapshot; anything else is a release.
+`gradle/libs.versions.toml`. Between releases it carries a `-SNAPSHOT` suffix and is published nowhere: JitPack serves any
+commit (`README.md`).
 
 ## Prerequisites
 
@@ -23,7 +24,6 @@ The single source of truth for the published version is the `version` key in
   | `MAVEN_CENTRAL_USERNAME` / `MAVEN_CENTRAL_PASSWORD` | Central Portal **user token** (generate at central.sonatype.com → Account). |
   | `SIGNING_KEY` | ASCII-armored PGP **private** key block (the verbatim `-----BEGIN PGP PRIVATE KEY BLOCK-----…` text, real newlines). |
   | `SIGNING_PASSWORD` | Passphrase for `SIGNING_KEY`. |
-  | `SIGNING_KEY_ID` | *(optional)* short key id, only if the key has subkeys. |
   | `CODECOV_TOKEN` | Coverage upload (build.yml), unrelated to publishing. |
 
   To produce a CI-safe `SIGNING_KEY` value from a local keyring, use the harness's
@@ -31,24 +31,14 @@ The single source of truth for the published version is the `version` key in
 
 ## Automatic
 
-CI publishing is wired across two workflows; both feed vanniktech's Central Portal credentials via
-`ORG_GRADLE_PROJECT_*` environment variables (the plugin reads them as Gradle project properties).
-
-### Snapshots — on push to `main`
-
-Not on every `dev` push: a snapshot per commit has no consumer. The Central Portal namespace
-`io.github.fluxo-kt` must have SNAPSHOTs enabled (Namespaces → dropdown → Enable SNAPSHOTs), or the
-upload fails with 403. `.github/workflows/build.yml` runs `publishToMavenCentral` (the **unsigned** snapshot task — the
-harness marks PGP signing required only for non-snapshot versions). Snapshots land in the Central
-Portal snapshots repository: `https://central.sonatype.com/repository/maven-snapshots/`.
-
-Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `README.md`).
+`release.yml` hands vanniktech the Central Portal credentials through `ORG_GRADLE_PROJECT_*` environment variables (the
+plugin reads them as Gradle project properties).
 
 ### Releases — on a `vX.Y.Z` tag push
 
 1. Set a non-snapshot `version` in `gradle/libs.versions.toml` (`version = "X.Y.Z"`), and rename
    `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z (YYYY-MM-DD)`. In `README.md`, name `X.Y.Z` in the install
-   instructions; the first release also replaces their snapshot section, whose repository a release does not need.
+   instructions.
 2. Commit all three (`build(release): X.Y.Z`).
 3. Push the branch and wait for green CI on that exact commit: only CI runs the Linux and Windows builds.
 4. Push a matching tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
@@ -59,16 +49,11 @@ Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `READ
 - **verifies the tag matches the resolved project version** and is not a snapshot (fail-fast — a
   `v*` tag can never publish a mismatched or unsigned-snapshot artifact);
 - runs the full release build (`apiCheck androidApiCheck build assemble check`);
-- generates a per-module CycloneDX SBOM (`cyclonedxBom`) before publish;
-- runs `publishAndReleaseToMavenCentral` (PGP-signed for Central + Sigstore-signed via the
-  `dev.sigstore.sign` plugin, which auto-attaches `.sigstore.json` bundles to every
-  `MavenPublication`; both auto-promote the Central Portal deployment);
-- attaches the CycloneDX SBOMs (`<module>-cyclonedx{,-direct}.{json,xml}` — full + direct
-  scopes × JSON + XML) and Sigstore bundles (`*.sigstore.json`) as GitHub Release assets
-  on the `v*` tag.
+- runs `publishAndReleaseToMavenCentral` (PGP-signed), which also promotes the Central Portal deployment;
+- attests the published files (below) and creates the GitHub release.
 
 > **A published version is final; a failed run is not.** Rerun the failed workflow on the same tag: it skips Central when
-> the version is already there and still attaches the release assets. If the Central Portal deployment stalls in a
+> the version is already there and still attests the files and creates the release. If the Central Portal deployment stalls in a
 > `VALIDATED` (not `PUBLISHED`) state, finish it with the manual **Publish** button in the Central Portal UI, then rerun.
 > Bump to the next version only to change what Central already serves.
 
@@ -85,72 +70,26 @@ RELEASE=true ./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch directory
 `publishAndReleaseToMavenCentral` is the upload-and-promote task the release workflow runs; prefer
 the tag-driven workflow over invoking it by hand so the tag/version guard always runs.
 
-## How publication is wired (don't accidentally break it)
-
-Publishing only works because four independent layers are all in place — removing any one silently
-disables or mis-targets it (each is documented at its site):
-
-1. **`enablePublication = true`** in the root `build.gradle.kts` `fkcSetupRaw` config — the harness
-   gate (`SetupPublication`); without it every module skips publication.
-2. **The vanniktech plugin is `alias(...)`-applied in each library module** (`fluxo-core`,
-   `fluxo-common`, `fluxo-data`) and declared `apply false` at the root. The harness *configures*
-   but never *applies* it; Gradle's plugin classloader isolation means it must be on each module's
-   classpath, with the root `apply false` loading the classes into the shared root classloader.
-3. **The `version` catalog key** (not a project-specific key) — the harness reads `version` /
-   `versionName` / `app` for the publication version; a wrong key falls through to `unspecified`.
-4. **Per-module `projectName`** in each module's config block — sets the Maven `artifactId`. Without
-   it all modules inherit the root project name and collide on one coordinate.
+The four layers publication depends on are AGENTS.md gotcha #27.
 
 ## Verification
 
 ```bash
 # Released version visible on Central:
 curl -s https://repo1.maven.org/maven2/io/github/fluxo-kt/fluxo-core/maven-metadata.xml
-# Snapshot metadata:
-curl -s https://central.sonatype.com/repository/maven-snapshots/io/github/fluxo-kt/fluxo-core/maven-metadata.xml
 ```
 
 Always read the live `maven-metadata.xml` to learn the current published version — never assume it
 from git, which can lead the published artifacts.
 
-## Supply-chain verification (Sigstore + CycloneDX SBOM)
+## Build provenance
 
-Each release attaches two supply-chain assets per published artefact to the GitHub Release:
-
-- **Sigstore bundle** (`<artifact>-<version>.sigstore.json`) — keyless signature over the JAR/POM,
-  produced by `dev.sigstore.sign` against the GitHub OIDC identity of the release workflow. Verifies
-  that the artefact was built by `release.yml` running on a `v*` tag of this repository.
-- **CycloneDX SBOM** (`<module>-cyclonedx.json`) — Software Bill of Materials covering direct and
-  transitive runtime dependencies of each library module, in CycloneDX JSON 1.5+.
-
-### Verify a release's Sigstore bundle
+GitHub signs an attestation for every published file with the release workflow's own identity. It proves that the file was
+built by `release.yml` of this repository, which the PGP signature alone does not:
 
 ```bash
-# Download a JAR + its bundle from the GH Release page (or Maven Central) and run:
-cosign verify-blob \
-  --bundle fluxo-core-X.Y.Z.jar.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/fluxo-kt/fluxo/\.github/workflows/release\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  fluxo-core-X.Y.Z.jar
+gh attestation verify fluxo-core-jvm-X.Y.Z.jar -R fluxo-kt/fluxo
 ```
-
-The `--certificate-identity-regexp` anchors the signature to `release.yml` on a `v*` tag — a bundle
-signed by any other workflow or branch will fail verification. Requires
-[cosign](https://docs.sigstore.dev/cosign/installation/) ≥ 2.0.
-
-### Inspect a CycloneDX SBOM
-
-```bash
-# Pretty-print the dependency tree (requires jq):
-jq -r '.components[] | "\(.purl // .name)@\(.version)"' fluxo-core-cyclonedx.json | sort -u
-# Or feed it to any CycloneDX-compatible scanner (e.g. trivy, syft, dependency-track).
-```
-
-SBOMs are produced by the `org.cyclonedx.bom` Gradle plugin (`cyclonedxBom` task) running against
-each library module. The plugin emits two scopes — full transitive and direct-only — in both JSON
-and XML; the workflow uploads them as `<module>-cyclonedx.{json,xml}` (full transitive) and
-`<module>-cyclonedx-direct.{json,xml}` (direct deps only). Choose the scope you need: direct for
-supply-chain review of fluxo's own declared deps, full for downstream-scanner ingestion.
 
 ## Dependency-verification metadata (build-side supply-chain)
 
@@ -160,11 +99,6 @@ any artefact whose hash isn't pre-recorded, so repo/CDN poisoning fails the buil
 before anything is built or published. Local builds only print mismatches (`gradle.properties` sets
 `org.gradle.dependency.verification=lenient`; AGENTS.md gotcha #29 explains why), so a workstation
 is not protected by this file.
-
-PGP signature pinning (`verify-signatures=true`) is intentionally left advisory for now: it would
-require curating the trusted-key list for every publisher (jetbrains, google, sonatype-central,
-…) and rotating it on each vendor's key roll. SHA-256-only defends against substitution; PGP is a
-follow-up RFC.
 
 ### When to regenerate
 
@@ -176,7 +110,7 @@ Whenever the resolved graph changes:
 - New plugin additions
 
 Dependabot Gradle PRs regenerate automatically via `.github/workflows/baselines.yml`, which pushes the result
-and dispatches CI; on any same-repo PR, the `baseline-regen` label runs the full regeneration, API dumps included.
+and dispatches CI.
 Human contributors run the same command
 on macOS before pushing, and before cutting a release tag so the published graph matches the
 resolved one:
@@ -187,9 +121,8 @@ resolved one:
 ```
 
 The script deletes the file first (Gradle's writer only appends, so stale versions would stay),
-resolves the CI-identical graph including test-only configurations, the SBOM's transitive POMs
-(`cyclonedxBom`) and every other host's Kotlin/Native, Node and Binaryen archives
-(`resolveCrossHostToolchains`), and the Dokka generator that only release builds run
+resolves the CI-identical graph including test-only configurations, every other host's Kotlin/Native, Node and Binaryen archives
+(`resolveCrossHostToolchains`) and the Dokka generator that only release builds run
 (`dokkaGeneratePublicationHtml`). Run it on macOS: Linux and Windows skip the Apple test and link
 tasks, so their artefacts would go unpinned. Composite-mode dogfood is auto-disabled under `--write-verification-metadata` by
 `settings.gradle.kts`, so the regen always captures the published harness graph.

@@ -6,8 +6,7 @@ name: Release
 # (`version = "X.Y.Z"`), committing, then pushing a matching `vX.Y.Z` tag. Publishing
 # is 100% vanniktech maven-publish → Central Portal (OSSRH is retired); releases are
 # PGP-signed (the harness marks signing required for non-snapshot versions), so all
-# four secrets below must be present. Snapshots publish unsigned from build.yml on
-# pushes to `main` — this workflow is releases only.
+# four secrets below must be present.
 #
 # Required repository secrets (maintainer-provisioned; GitHub Settings → Secrets):
 #   MAVEN_CENTRAL_USERNAME / MAVEN_CENTRAL_PASSWORD  Central Portal user token
@@ -23,14 +22,10 @@ on:
       - "v*"
 
 permissions:
-  # `contents: write` is needed for the GitHub Release asset upload step
-  # (Sigstore bundles + CycloneDX SBOMs).
-  # `id-token: write` is needed for Sigstore keyless signing: `dev.sigstore.sign`
-  # exchanges the GH Actions OIDC token at Fulcio for a short-lived code-signing
-  # certificate. Without it, every `sigstoreSign*Publication` task fails with
-  # "Failed to obtain signing certificate" and the release is unsigned.
-  contents: write
+  contents: write # creates the GitHub release
+  # The build attestation: GitHub signs it with the workflow's own OIDC identity.
   id-token: write
+  attestations: write
 
 env:
   CI: true
@@ -120,20 +115,6 @@ jobs:
           ./gradlew apiCheck androidApiCheck build assemble check
           --no-configuration-cache --stacktrace --scan
 
-      - name: Generate CycloneDX SBOMs
-        # Per-module Software Bill of Materials. CycloneDX 3.x emits dual scopes
-        # — `build/reports/cyclonedx/bom.{json,xml}` (full transitive) and
-        # `build/reports/cyclonedx-direct/bom.{json,xml}` (direct deps only).
-        # `./gradlew cyclonedxBom` aggregates across every subproject that applies
-        # the plugin, so adding a new library module needs no edit here.
-        # Sigstore signing is auto-attached to every MavenPublication by the
-        # `dev.sigstore.sign` plugin and runs as a dependency of the publish step
-        # below — no extra invocation needed; the bundles land in the staged
-        # publication directory (`build/repo/.../<artifact>-<version>.sigstore.json`).
-        run: >
-          ./gradlew cyclonedxBom
-          --no-configuration-cache --stacktrace
-
       # Central never accepts a version twice, so a rerun after a partial or slow publish must skip
       # it. The shared probe retries rate limits and fails on an answer it cannot decide.
       - name: Published state
@@ -152,50 +133,24 @@ jobs:
           ./gradlew publishAndReleaseToMavenCentral
           --no-configuration-cache --stacktrace --scan
 
-      # Sigstore bundles are produced by signing each publication, which any publish task runs; a
-      # rerun that skipped Central still needs them for the GitHub release, so publish locally.
-      - name: Sign artefacts (when Central already had the version)
-        if: steps.published.outputs.central_published == 'true'
-        run: ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace
+      # Signed proof that these files were built by this workflow at this tag: `gh attestation verify <file> -R
+      # fluxo-kt/fluxo`. GitHub keeps it. Never the dev.sigstore.sign plugin: it uploads one more file per artefact to
+      # Maven Central, whose monthly file limit one release already exceeds, and no build tool reads them there.
+      # After the publish, so a signing outage cannot stop a release; a rerun attests again.
+      - name: Collect the published files
+        run: ./gradlew publishToMavenLocal "-Dmaven.repo.local=$RUNNER_TEMP/published" --no-configuration-cache --stacktrace
 
-      - name: Collect supply-chain artefacts (SBOMs + Sigstore bundles)
-        # Flatten the per-module SBOMs and Sigstore bundles into a single staging
-        # directory so the Release step can upload them as a single asset glob.
-        # CycloneDX 3.x emits both `cyclonedx/` (full transitive) and
-        # `cyclonedx-direct/` (direct-deps only) reports — upload both renamed by
-        # module + scope so they survive co-location on the GH Release page.
-        run: |
-          set -euo pipefail
-          stage="$RUNNER_TEMP/release-assets"
-          mkdir -p "$stage"
-          for mod in fluxo-core fluxo-common fluxo-data; do
-            for scope in cyclonedx cyclonedx-direct; do
-              for ext in json xml; do
-                src="$mod/build/reports/$scope/bom.$ext"
-                if [[ -f "$src" ]]; then
-                  cp "$src" "$stage/${mod}-${scope}.${ext}"
-                fi
-              done
-            done
-          done
-          # Sigstore bundles land alongside artefacts in the staged publication tree.
-          # Globs match both `*.sigstore.json` (current default) and legacy `*.sigstore`.
-          find . -type f \( -name '*.sigstore.json' -o -name '*.sigstore' \) \
-            -not -path './.git/*' -exec cp -n {} "$stage/" \;
-          ls -la "$stage"
-          # Sanity: at least one SBOM per module must exist or release is incomplete.
-          for mod in fluxo-core fluxo-common fluxo-data; do
-            ls "$stage/${mod}-cyclonedx.json" >/dev/null \
-              || { echo "::error::missing CycloneDX SBOM for $mod"; exit 1; }
-          done
-
-      - name: Attach supply-chain artefacts to GitHub Release
-        # Creates (or updates) the GH Release for this tag and uploads SBOMs +
-        # Sigstore bundles as assets. `make_latest: legacy` lets the repo's
-        # release-ordering config decide latest (don't force on every tag).
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+      - name: Attest the published files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          tag_name: ${{ github.ref_name }}
-          files: ${{ runner.temp }}/release-assets/*
-          fail_on_unmatched_files: false
-          generate_release_notes: true
+          subject-path: |
+            ${{ runner.temp }}/published/**/*.jar
+            ${{ runner.temp }}/published/**/*.aar
+            ${{ runner.temp }}/published/**/*.klib
+            ${{ runner.temp }}/published/**/*.pom
+            ${{ runner.temp }}/published/**/*.module
+
+      - name: Create the GitHub release
+        run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
