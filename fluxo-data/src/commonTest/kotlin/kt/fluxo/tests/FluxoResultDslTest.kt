@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kt.fluxo.data.FluxoResult
+import kt.fluxo.data.FluxoResult.Companion.cached
 import kt.fluxo.data.FluxoResult.Companion.empty
 import kt.fluxo.data.FluxoResult.Companion.failure
 import kt.fluxo.data.FluxoResult.Companion.loading
@@ -140,6 +141,17 @@ class FluxoResultDslTest {
         assertFailsWith<CancellationException> {
             failure(null).onSuccess { fail() }.onFailure { throw CancellationException() }
         }
+    }
+
+    @Test
+    fun map_keeps_the_state() {
+        assertEquals(notLoaded(2), notLoaded(1).map { 2 })
+        assertEquals(cached(2), cached(1).map { 2 })
+        assertEquals(loading(2), loading(1).map { 2 })
+        assertEquals(loading(2), loading(1).mapCatching { 2 })
+        assertEquals(loading(), loading().map { it })
+        assertEquals(loading(emptyList<Int>()), loading(1).map<Any, Int> { emptyList<Int>() })
+        assertEquals(success(2), empty().map { 2 })
     }
 
     @Test

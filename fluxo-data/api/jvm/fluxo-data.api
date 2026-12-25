@@ -33,5 +33,6 @@ public final class kt/fluxo/data/FluxoResult$Companion {
 public final class kt/fluxo/data/FluxoResultDslKt {
 	public static final fun filterResult (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun throwOnFailure (Lkt/fluxo/data/FluxoResult;)V
+	public static final fun withValue (Lkt/fluxo/data/FluxoResult;Ljava/lang/Object;)Lkt/fluxo/data/FluxoResult;
 }
 

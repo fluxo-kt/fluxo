@@ -10,236 +10,83 @@ import kt.fluxo.data.FluxoResult.Companion.success
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class FluxoResultTest {
     @Test
     fun not_loaded_state() {
-        for (it in arrayOf(notLoaded(), notLoaded(value = null))) {
-            assertTrue(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("NotLoaded", it.toString())
-        }
-        notLoaded(value = "Value").let {
-            assertTrue(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("NotLoaded(Value)", it.toString())
-        }
-        notLoaded(emptyList<Nothing>()).let {
-            assertTrue(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertTrue(it.value.isEmpty())
-            assertNull(it.error)
-            assertEquals("NotLoaded([])", it.toString())
-        }
-        notLoaded(value = "").let {
-            assertTrue(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("", it.value)
-            assertNull(it.error)
-            assertEquals("NotLoaded()", it.toString())
-        }
+        notLoaded().assertState("NotLoaded", null, notLoaded = true, empty = true)
+        notLoaded(value = null).assertState("NotLoaded", null, notLoaded = true, empty = true)
+        notLoaded("Value").assertState("NotLoaded(Value)", "Value", notLoaded = true)
+        notLoaded(emptyList<Nothing>()).assertState("NotLoaded([])", emptyList<Nothing>(), notLoaded = true, empty = true)
+        notLoaded("").assertState("NotLoaded()", "", notLoaded = true, empty = true)
     }
 
     @Test
     fun cached_state() {
-        cached(value = null).let {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertTrue(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("Cached", it.toString())
-        }
-        cached(value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertTrue(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("Cached(Value)", it.toString())
-        }
+        cached(value = null).assertState("Cached", null, cached = true, success = true, empty = true)
+        cached("Value").assertState("Cached(Value)", "Value", cached = true, success = true)
     }
 
     @Test
     fun loading_state() {
-        for (it in arrayOf(loading(), loading(value = null))) {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertTrue(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("Loading", it.toString())
-        }
-        loading(value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertFalse(it.isCached)
-            assertTrue(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("Loading(Value)", it.toString())
-        }
+        loading().assertState("Loading", null, loading = true, empty = true)
+        loading(value = null).assertState("Loading", null, loading = true, empty = true)
+        loading("Value").assertState("Loading(Value)", "Value", loading = true, success = true)
     }
 
     @Test
     fun empty_state() {
-        for (it in arrayOf(empty(), empty(value = null))) {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("Empty", it.toString())
-        }
-        empty(value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("Empty(Value)", it.toString())
-        }
+        empty().assertState("Empty", null, empty = true, success = true)
+        empty(value = null).assertState("Empty", null, empty = true, success = true)
+        empty("Value").assertState("Empty(Value)", "Value", empty = true, success = true)
         assertEquals(empty(), empty(value = null))
         assertEquals(empty(), success(value = null))
     }
 
     @Test
     fun success_state() {
-        success(value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("Success(Value)", it.toString())
-        }
-        assertEquals(empty(), success(value = null))
-        success(value = null).let {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertTrue(it.isSuccess)
-            assertFalse(it.isFailure)
-            assertFalse(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("Empty", it.toString())
-        }
+        success("Value").assertState("Success(Value)", "Value", success = true)
+        success(value = null).assertState("Empty", null, empty = true, success = true)
     }
 
     @Test
     fun failed_state() {
-        failure(null).let {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertTrue(it.isFailure)
-            assertTrue(it.isFailed)
-            assertNull(it.value)
-            assertNull(it.error)
-            assertEquals("Failure", it.toString())
-        }
-        failure(error = null, value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertTrue(it.isFailure)
-            assertTrue(it.isFailed)
-            assertEquals("Value", it.value)
-            assertNull(it.error)
-            assertEquals("Failure(Value)", it.toString())
-        }
-        val error = RuntimeException("Message")
-        failure(error = error, value = "Value").let {
-            assertFalse(it.isNotLoaded)
-            assertFalse(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertTrue(it.isFailure)
-            assertTrue(it.isFailed)
-            assertEquals("Value", it.value)
-            assertEquals("Message", assertNotNull(it.error).message)
-            val string = it.toString()
-            assertTrue(string.startsWith("Failure(Value"))
-            assertTrue(string.endsWith("Message)"))
-        }
-        failure(error = error).let {
-            assertFalse(it.isNotLoaded)
-            assertTrue(it.isEmpty)
-            assertFalse(it.isCached)
-            assertFalse(it.isLoading)
-            assertFalse(it.isSuccess)
-            assertTrue(it.isFailure)
-            assertTrue(it.isFailed)
-            assertNull(it.value)
-            assertEquals("Message", assertNotNull(it.error).message)
-            val string = it.toString()
-            assertTrue(string.startsWith("Failure("))
-            assertTrue(string.endsWith("Message)"))
-        }
+        failure(null).assertState("Failure", null, failure = true, empty = true)
+        failure(error = null, value = "Value").assertState("Failure(Value)", "Value", failure = true)
 
-        assertTrue(FluxoResult(null, error, 0).isFailure)
-        assertTrue(FluxoResult(null, error, 0).isFailed)
+        val error = RuntimeException("Message")
+        failure(error, "Value").assertState("Failure(Value, $error)", "Value", failure = true, error = error)
+        failure(error).assertState("Failure($error)", null, failure = true, empty = true, error = error)
+
+        // An error alone makes a failure, whatever the flags say.
+        FluxoResult(null, error, 0).assertState("Failure($error)", null, failure = true, error = error)
+    }
+
+    /** Every property not named by the caller must be off. */
+    private fun FluxoResult<*>.assertState(
+        text: String,
+        value: Any?,
+        notLoaded: Boolean = false,
+        cached: Boolean = false,
+        loading: Boolean = false,
+        empty: Boolean = false,
+        success: Boolean = false,
+        failure: Boolean = false,
+        error: Throwable? = null,
+    ) {
+        assertEquals(text, toString())
+        assertEquals(value, this.value, text)
+        assertSame(error, this.error, text)
+        assertEquals(notLoaded, isNotLoaded, "$text: isNotLoaded")
+        assertEquals(cached, isCached, "$text: isCached")
+        assertEquals(loading, isLoading, "$text: isLoading")
+        assertEquals(empty, isEmpty, "$text: isEmpty")
+        assertEquals(success, isSuccess, "$text: isSuccess")
+        assertEquals(failure, isFailure, "$text: isFailure")
+        assertEquals(failure, isFailed, "$text: isFailed")
     }
 
 

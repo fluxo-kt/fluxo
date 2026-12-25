@@ -132,9 +132,6 @@ public data class FluxoResult<out T> internal constructor(public val value: T, p
         @InlineOnly
         internal inline fun Int.hasFlag(flag: Int) = flag and this == flag
 
-        @InlineOnly
-        internal inline fun Int.minusFlag(flag: Int) = this and flag.inv()
-
         private fun isEmpty(value: Any?): Int {
             @Suppress("ComplexCondition")
             return if (value == null || (value is Collection<*> && value.isEmpty()) || (value is CharSequence && value.isEmpty())) {

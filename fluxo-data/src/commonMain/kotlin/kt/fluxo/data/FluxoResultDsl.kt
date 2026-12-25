@@ -167,7 +167,7 @@ public inline fun <T> FluxoResult<T>.isValid(predicate: (T) -> Boolean): Boolean
 
 /**
  * Returns the encapsulated result of the given [transform] function applied to the encapsulated value,
- * non-value state of the original result is saved.
+ * non-value state of the original result is saved: a loading result stays loading, a cached one stays cached.
  *
  * Note that this function rethrows any [Throwable] thrown by [transform] function.
  *
@@ -181,14 +181,26 @@ public inline fun <R, T : R> FluxoResult<T>.map(transform: (T) -> R): FluxoResul
     contract {
         callsInPlace(transform, InvocationKind.AT_MOST_ONCE)
     }
-    return if (!isFailure) FluxoResult.success(transform(value)) else this
+    return if (!isFailure) withValue(transform(value)) else this
+}
+
+/**
+ * The same loading, cached, not loaded or successful state with another [value]. Minimizes inlined bytecode for [map].
+ */
+@PublishedApi
+internal fun <R> FluxoResult<*>.withValue(value: R): FluxoResult<R> = when {
+    isNotLoaded -> FluxoResult.notLoaded(value)
+    isLoading -> FluxoResult.loading(value)
+    isCached -> FluxoResult.cached(value)
+    else -> FluxoResult.success(value)
 }
 
 /**
  * Returns the encapsulated result of the given [transform] function applied to the encapsulated value,
  * non-value state of the original result is saved.
  *
- * This function catches any [Throwable] that was thrown by [transform] function (except [CancellationException]!) and it as a failure.
+ * This function catches any [Throwable] that was thrown by [transform] function (except [CancellationException]!)
+ * and encapsulates it as a failure.
  *
  * See [map] for rethrowing exceptions alternative.
  *
@@ -237,7 +249,8 @@ public inline fun <R, T : R> FluxoResult<T>.recover(transform: (exception: Throw
  * Returns the encapsulated result of the given [transform] function applied to the encapsulated [Throwable]
  * if this instance represents [failure][FluxoResult.isFailure] or the original encapsulated value otherwise.
  *
- * This function catches any [Throwable] that was thrown by [transform] function (except [CancellationException]!) and it as a failure.
+ * This function catches any [Throwable] that was thrown by [transform] function (except [CancellationException]!)
+ * and encapsulates it as a failure.
  *
  * See [recover] for rethrowing exceptions alternative.
  */

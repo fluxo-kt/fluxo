@@ -37,6 +37,12 @@
   signature through full reflection: 0.5–2 s on first use. Coroutine names and guardian
   errors now show the lambda's class name, which also points at its source; so do lambdas
   captured by an intent and listed in its debug label.
+- **Debug checks no longer hide a bootstrapper's own error.** When a bootstrapper failed, or the store was closed while it
+  was still running, before it had used the store, the reported error was "Bootstrapper behavior was not safe".
+- **Restarting a side job cancels its lazy predecessor.** A side job created with `CoroutineStart.LAZY` and not started yet
+  was forgotten as soon as any other side job was launched, so it could still run later beside its replacement.
+- **`FluxoResult.map` and `mapCatching` keep the loading, cached and not loaded states**, as documented. They used to turn
+  each of them into a success.
 - **Android apps minified with R8 build.** R8 failed with `Missing class javax.annotation.concurrent.ThreadSafe`:
   `@ThreadSafe` and `@NotThreadSafe` in `kt.fluxo.core.annotation` are now ordinary annotations, no longer aliases
   of classes the library does not ship.

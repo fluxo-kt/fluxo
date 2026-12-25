@@ -49,6 +49,7 @@ final class <#A: out kotlin/Any?> kt.fluxo.data/FluxoResult : kotlin.io/Serializ
 
 final fun (kt.fluxo.data/FluxoResult<*>).kt.fluxo.data/throwOnFailure() // kt.fluxo.data/throwOnFailure|throwOnFailure@kt.fluxo.data.FluxoResult<*>(){}[0]
 final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<kt.fluxo.data/FluxoResult<#A>>).kt.fluxo.data/filterResult(): kotlinx.coroutines.flow/Flow<kt.fluxo.data/FluxoResult<#A>> // kt.fluxo.data/filterResult|filterResult@kotlinx.coroutines.flow.Flow<kt.fluxo.data.FluxoResult<0:0>>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kt.fluxo.data/FluxoResult<*>).kt.fluxo.data/withValue(#A): kt.fluxo.data/FluxoResult<#A> // kt.fluxo.data/withValue|withValue@kt.fluxo.data.FluxoResult<*>(0:0){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: #A> (kt.fluxo.data/FluxoResult<#B>).kt.fluxo.data/cached(#A = ...): kt.fluxo.data/FluxoResult<#A> // kt.fluxo.data/cached|cached@kt.fluxo.data.FluxoResult<0:1>(0:0){0§<kotlin.Any?>;1§<0:0>}[0]
 final inline fun <#A: kotlin/Any?, #B: #A> (kt.fluxo.data/FluxoResult<#B>).kt.fluxo.data/failure(kotlin/Throwable? = ..., #A = ...): kt.fluxo.data/FluxoResult<#A> // kt.fluxo.data/failure|failure@kt.fluxo.data.FluxoResult<0:1>(kotlin.Throwable?;0:0){0§<kotlin.Any?>;1§<0:0>}[0]
 final inline fun <#A: kotlin/Any?, #B: #A> (kt.fluxo.data/FluxoResult<#B>).kt.fluxo.data/getOrElse(kotlin/Function1<kotlin/Throwable?, #A>): #A // kt.fluxo.data/getOrElse|getOrElse@kt.fluxo.data.FluxoResult<0:1>(kotlin.Function1<kotlin.Throwable?,0:0>){0§<kotlin.Any?>;1§<0:0>}[0]
