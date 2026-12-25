@@ -1,0 +1,47 @@
+name: Set up JDKs
+description: Give Gradle its compile/test JDK and its daemon JDK, both taken from the runner image.
+
+# On macOS images setup-java does not find the installed JDKs and downloads one for every job, so each macOS job and
+# the release fail whenever the Adoptium API is down. There the JDKs come from the image's own JAVA_HOME_<n>_<arch>
+# variables. Linux and Windows images hold theirs where setup-java finds them. Ask only for versions every runner
+# image carries (actions/runner-images), or the download is back.
+inputs:
+  toolchain:
+    description: JDK that code is compiled and tested on (javaLangTarget). gradle.properties names its variables for Gradle.
+    default: '17'
+  daemon:
+    description: JDK of the Gradle daemon (gradle/gradle-daemon-jvm.properties); becomes JAVA_HOME.
+    default: '25'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDKs (Linux, Windows)
+      if: runner.os != 'macOS'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        # The last one becomes JAVA_HOME.
+        java-version: |
+          ${{ inputs.toolchain }}
+          ${{ inputs.daemon }}
+
+    - name: Use the image's JDKs (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      env:
+        TOOLCHAIN: ${{ inputs.toolchain }}
+        DAEMON: ${{ inputs.daemon }}
+      run: |
+        for version in "$TOOLCHAIN" "$DAEMON"; do
+          # An Apple silicon image sets only the arm64 variable, an Intel one only the X64 one.
+          arm="JAVA_HOME_${version}_arm64" intel="JAVA_HOME_${version}_X64"
+          home="${!arm:-${!intel:-}}"
+          if [[ ! -x "$home/bin/java" ]]; then
+            echo "::error::The runner image has no JDK $version ($arm, $intel: '$home'). Use a version the image carries."
+            exit 1
+          fi
+          echo "JDK $version: $home"
+        done
+        echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+        echo "$home/bin" >> "$GITHUB_PATH"

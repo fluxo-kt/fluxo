@@ -10,9 +10,10 @@ before_install:
   # as "fall back"), and JDK 25 then cannot load classes from jars, starting with the Gradle daemon's own
   # instrumentation agent (ClassNotFoundException: org.gradle.instrumentation.agent.Agent). JDK 17 and 21 do not use
   # statx. 21 is the floor: KSP processors load in the daemon and need Java 21 bytecode.
-  # Adoptium's "latest" endpoint has no patch version to go stale; Gradle auto-detects JDKs in the SDKMAN folder.
+  # Corretto's "latest" link has no patch version to go stale and does not depend on the Adoptium API, whose outages
+  # fail builds; Gradle auto-detects JDKs in the SDKMAN folder.
   # The download is trusted on TLS, and gzip's CRC rejects a truncated archive.
-  - mkdir -p ~/.sdkman/candidates/java/21-tem && curl -fsSL https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse | tar -xz --strip-components=1 -C ~/.sdkman/candidates/java/21-tem
+  - mkdir -p ~/.sdkman/candidates/java/21-amzn && curl -fsSL https://corretto.aws/downloads/latest/amazon-corretto-21-x64-linux-jdk.tar.gz | tar -xz --strip-components=1 -C ~/.sdkman/candidates/java/21-amzn
   - sed -i 's/^toolchainVersion=.*/toolchainVersion=21/' gradle/gradle-daemon-jvm.properties
 install:
   # Strict dependency verification, as for every published artefact (local builds only warn). Kotlin cross-compiles
