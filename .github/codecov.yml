@@ -11,9 +11,4 @@ coverage:
         threshold: 5%
 
 comment:
-  layout: "header,reach,diff,flags,tree,betaprofiling,footer"
-  show_critical_paths: true
-
-profiling:
-  critical_files_paths:
-    - fluxo-core/src/commonMain/kotlin/kt/fluxo/core/internal/FluxoStore.kt
+  layout: "header,diff,flags,tree,footer"

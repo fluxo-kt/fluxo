@@ -181,8 +181,7 @@ Basic usage is elementary, yet you can take advantage of fine-tuning and super
     * _First In, First Out_ (Fifo). Predictable, intuitive, ordered processing with good performance.
     * _Last In, First Out_ (Lifo). Can improve responsiveness, e.g. UI events processing, but may lose some intents!
     * _Parallel_. No processing order guarantees, can provide better performance and responsiveness compared to _Fifo_.
-    * _Direct_. **Default since the K2.3 chord** (was Fifo in older docs). No pipeline. Immediately executes every intent until the first suspension point in the current thread.
-    * _ChannelLifo_. Special `Channel`-based Lifo implementation that provides extra customization compared to _Lifo_.
+    * _Direct_. **Default.** No pipeline. Immediately executes every intent until the first suspension point in the current thread.
     * Create your own!
   * Eager or lazy initialization of the store (lazy by default).
   * Global default settings for easier setup of state stores swarm.
@@ -263,10 +262,7 @@ For the versions available, see the [tags on this repository](../../tags).
 [![Hits-of-Code, number of lines changed over time](https://hitsofcode.com/github/fluxo-kt/fluxo?branch=dev)](https://hitsofcode.com/)
 <br>
 [![CodeFactor](https://www.codefactor.io/repository/github/fluxo-kt/fluxo/badge/dev)](https://www.codefactor.io/repository/github/fluxo-kt/fluxo/overview/dev)
-[![CodeBeat](https://codebeat.co/badges/5ed83de6-f399-4880-9a94-d42d1ab43b89)](https://codebeat.co/projects/github-com-fluxo-kt-fluxo-main)
 [![Codacy](https://app.codacy.com/project/badge/Grade/ea7dfbbaf83441eea468f4f083604280)](https://www.codacy.com/gh/fluxo-kt/fluxo/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=fluxo-kt/fluxo&amp;utm_campaign=Badge_Grade)
-<br>
-[![CodeClimate](https://api.codeclimate.com/v1/badges/af292519a2481f9a47a6/maintainability)](https://codeclimate.com/github/fluxo-kt/fluxo-mvi/maintainability)
 
 ### License
 
@@ -306,8 +302,8 @@ aka Redux/MVI with [contextual reduction][contextual-reduction].
 
 
 [Store]: fluxo-core/src/commonMain/kotlin/kt/fluxo/core/Store.kt
-[repeatOnSubscription]: fluxo-core/src/commonMain/kotlin/kt/fluxo/core/FluxoDsl.kt#L50
-[subscriptionCount]: fluxo-core/src/commonMain/kotlin/kt/fluxo/core/Store.kt#L55
+[repeatOnSubscription]: fluxo-core/src/commonMain/kotlin/kt/fluxo/core/FluxoDsl.kt
+[subscriptionCount]: fluxo-core/src/commonMain/kotlin/kt/fluxo/core/Store.kt
 
 [StateFlow]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/
 [FlowCollector]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-flow-collector/

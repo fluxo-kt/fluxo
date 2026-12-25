@@ -28,7 +28,7 @@ fkcSetupMultiplatform(
 )
 
 extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
-    // See fluxo-common/build.gradle.kts for the rationale on the lazy matching idiom.
+    // See fluxo-core/build.gradle.kts for the rationale on the lazy matching idiom.
     targets.matching { it.name == "android" }.configureEach {
         (this as com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget)
             .withHostTest {}
