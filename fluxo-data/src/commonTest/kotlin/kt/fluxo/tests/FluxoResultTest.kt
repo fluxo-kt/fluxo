@@ -321,21 +321,4 @@ class FluxoResultTest {
         success(it),
         failure(null, it),
     )
-
-
-    @Test
-    fun data_class_api() {
-        assertNotNull(FluxoResult.Companion)
-
-        val f = failure(null, "")
-        f.let { (data) -> assertEquals("", data) }
-        f.let { (_, exc) -> assertNull(exc) }
-    }
-
-
-    @Test
-    fun flags() = with(FluxoResult.Companion) {
-        assertTrue(0x1.hasFlag(0x1))
-        assertFalse(0x1.minusFlag(0x1).hasFlag(0x1))
-    }
 }

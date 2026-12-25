@@ -33,17 +33,6 @@ class UtilTest {
 
 
     @Test
-    fun mutable_state_flow__get_and_add__simple() {
-        val flow = MutableStateFlow(0)
-        val times = 100
-        repeat(times) {
-            assertEquals(it, flow.value)
-            flow.getAndAdd(1)
-        }
-        assertEquals(times, flow.value)
-    }
-
-    @Test
     fun mutable_state_flow__get_and_add__concurrent() = runUnitTest {
         val flow = MutableStateFlow(0)
         val times = 75

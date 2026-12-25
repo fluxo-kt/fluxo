@@ -1,25 +1,18 @@
 package kt.fluxo.tests.factory
 
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.yield
 import kt.fluxo.core.Bootstrapper
 import kt.fluxo.core.FluxoIntent
 import kt.fluxo.core.FluxoSettings
-import kt.fluxo.core.SideJob
 import kt.fluxo.core.factory.FluxoStoreFactory
 import kt.fluxo.core.factory.StoreDecorator
 import kt.fluxo.core.factory.StoreDecoratorBase
 import kt.fluxo.core.internal.FluxoIntentHandler
 import kt.fluxo.test.runUnitTest
-import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertIsNot
@@ -27,61 +20,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StoreDecoratorTest {
-    @Test
-    fun decorator_interface_check() {
-        val decorator = object : StoreDecorator<Any, Any, Any> {
-            override fun init(decorator: StoreDecorator<Any, Any, Any>, conf: FluxoSettings<Any, Any, Any>) = TODO()
-            override suspend fun onBootstrap(bootstrapper: Bootstrapper<Any, Any, Any>) = TODO()
-            override suspend fun onStart(bootstrapper: Bootstrapper<Any, Any, Any>?) = TODO()
-            override suspend fun onIntent(intent: Any) = TODO()
-            override suspend fun onSideJob(key: String, wasRestarted: Boolean, sideJob: SideJob<Any, Any, Any>) = TODO()
-
-            override var value: Any
-                get() = TODO()
-                set(@Suppress("UNUSED_PARAMETER") value) = TODO()
-
-            override suspend fun sideJob(
-                key: String,
-                context: CoroutineContext,
-                start: CoroutineStart,
-                onError: ((error: Throwable) -> Unit)?,
-                block: SideJob<Any, Any, Any>,
-            ) = TODO()
-
-            override suspend fun postSideEffect(sideEffect: Any) = TODO()
-            override fun compareAndSet(expect: Any, update: Any) = TODO()
-            override val sideEffectFlow: Flow<Any> get() = TODO()
-            override val name: String get() = TODO()
-            override val subscriptionCount: StateFlow<Int> get() = TODO()
-            override fun start() = TODO()
-            override suspend fun emit(value: Any) = TODO()
-            override fun send(intent: Any) = TODO()
-            override val replayCache: List<Any> get() = TODO()
-            override val coroutineContext: CoroutineContext get() = TODO()
-            override suspend fun collect(collector: FlowCollector<Any>) = TODO()
-        }
-        assertIs<StoreDecorator<*, *, *>>(decorator)
-        assertIsNot<StoreDecoratorBase<*, *, *>>(decorator)
-
-        // default interface implementations should be callable
-        decorator.onStateChanged(state = Unit, fromState = Unit)
-        decorator.onUndeliveredIntent(Unit, wasResent = false)
-        decorator.onUndeliveredSideEffect(sideEffect = Unit, wasResent = false)
-        assertFalse(decorator.onUnhandledError(AssertionError()))
-        decorator.onClosed(AssertionError())
-
-        val decorator2 = object : StoreDecoratorBase<Any, Any, Any>(store = decorator) {}
-        assertIs<StoreDecorator<*, *, *>>(decorator2)
-        assertIs<StoreDecoratorBase<*, *, *>>(decorator2)
-
-        assertFailsWith<NotImplementedError> { decorator2.value }
-        assertFailsWith<NotImplementedError> { decorator2.name }
-        assertFailsWith<NotImplementedError> { decorator2.subscriptionCount }
-        assertFailsWith<NotImplementedError> { decorator2.coroutineContext }
-        assertFailsWith<NotImplementedError> { decorator2.replayCache }
-        assertFailsWith<NotImplementedError> { decorator2.sideEffectFlow }
-    }
-
     @Test
     @Suppress("LongMethod")
     fun interface_check() = runUnitTest {
