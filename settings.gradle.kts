@@ -115,7 +115,7 @@ dependencyResolutionManagement {
         // Only the benchmarks' comparison libraries live on JitPack; anything else must never be looked up there.
         maven(url = "https://jitpack.io") { mavenContent { includeGroupByRegex("""com\.github\..+""") } }
         // No snapshot repository on purpose: this build resolves only released
-        // dependencies. A `-SNAPSHOT` version is one this project *publishes*
+        // dependencies. `0.1.0-SNAPSHOT` is the version this project *publishes*
         // to the Central Portal snapshot repo, never one it consumes. (The retired
         // OSSRH snapshot repos that used to live here have 404'd since Sonatype's
         // shutdown; re-add a live repo only if a real -SNAPSHOT dependency appears.)

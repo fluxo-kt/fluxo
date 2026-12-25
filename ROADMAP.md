@@ -2,8 +2,7 @@
 
 ### Now, in this order
 
-* [ ] **Release 0.1.0.** The version, changelog date and README install steps are set; if the tag lands on another day, correct the changelog date first. The maintainer pushes `dev`, waits for green CI on that commit (it alone runs Linux and Windows), then tags
-  it (`RELEASING.md`). It needs neither Kotlin 2.5 nor a new
+* [ ] **Release 0.1.0.** **Only the maintainer starts it: do NONE of its steps, the version commit included, until they explicitly ask for the release.** Not started: the version is still a snapshot. The steps are in `RELEASING.md`. It needs neither Kotlin 2.5 nor a new
   fluxo-kmp-conf. Releasing before the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later
   release removes them. The Central quota does not stop this release. The upload is 66 publications, 372 files before signatures and
   checksums, about 1,490 with them (estimated at one signature and two checksums per file), over the monthly Central threshold of about 1,167 that fluxo-io 0.2.0 also exceeds
