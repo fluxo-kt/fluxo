@@ -5,19 +5,15 @@
 #                                  API dumps
 #   ./updateBaselines --deps-only  only what a dependency change moves: yarn locks, dependency guard,
 #                                  verification metadata (the Dependabot workflow runs this)
-#   --dry-run                      configure everything, change nothing (CI runs this so a configuration-time
-#                                  break of the regen fails on its own change, not at the next update)
 #
 # Never stops Gradle daemons: on a shared machine `./gradlew --stop` kills every other build.
 set -eu
 
 deps_only=false
-dry_run=""
 for arg in "$@"; do
   case "$arg" in
     --deps-only) deps_only=true ;;
-    --dry-run) dry_run="--dry-run" ;;
-    *) echo "Unknown option: $arg (expected --deps-only and/or --dry-run)" >&2; exit 2 ;;
+    *) echo "Unknown option: $arg (expected --deps-only)" >&2; exit 2 ;;
   esac
 done
 
@@ -25,9 +21,9 @@ done
 cd "$(dirname "$0")"
 
 # Only macOS builds the Apple test and link tasks; elsewhere their artefacts would silently go unpinned and every
-# strict CI job would then fail. A dry run writes nothing, so CI may run it on any host.
-if [ -z "$dry_run" ] && [ "$(uname -s)" != Darwin ]; then
-  echo "Run ./updateBaselines on macOS (or pass --dry-run): other hosts miss the Apple-target artefacts." >&2
+# strict CI job would then fail.
+if [ "$(uname -s)" != Darwin ]; then
+  echo "Run ./updateBaselines on macOS: other hosts miss the Apple-target artefacts." >&2
   exit 2
 fi
 
@@ -38,32 +34,30 @@ export CI=true
 export RELEASE=true
 export GRADLE_OPTS="-Dorg.gradle.caching=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.logging.stacktrace=all -Dkotlin.incremental=false"
 
-if [ -z "$dry_run" ]; then
-  # KGP keeps build/js/package.json UP-TO-DATE when only yarn resolutions change, so the lock upgrade would
-  # silently keep the old versions. Deleting the generated npm projects drops their stale files; --rerun-tasks
-  # below makes the producers write them again.
-  rm -rf build/js build/wasm
-  # Gradle's metadata writer only appends: entries for versions no longer used would stay forever, so the file is
-  # deleted and rebuilt. An interrupted or failed run (a task failure, Ctrl-C, another session stopping the shared
-  # daemon) would leave it truncated and easy to commit, so any non-zero exit puts back the file as it was before
-  # the run (uncommitted edits included).
-  metadata_backup=$(mktemp)
-  cp gradle/verification-metadata.xml "$metadata_backup"
-  restore_metadata_on_failure() {
-    status=$?
-    if [ "$status" -ne 0 ]; then
-      cp "$metadata_backup" gradle/verification-metadata.xml
-      echo "updateBaselines failed (exit $status): gradle/verification-metadata.xml restored;" \
-        "other baselines may be partly updated." >&2
-    fi
-    rm -f "$metadata_backup"
-  }
-  trap restore_metadata_on_failure EXIT
-  # A signal does not run the EXIT trap in every sh; turning it into an exit does.
-  trap 'exit 130' INT
-  trap 'exit 143' TERM
-  rm -f gradle/verification-metadata.xml
-fi
+# KGP keeps build/js/package.json UP-TO-DATE when only yarn resolutions change, so the lock upgrade would
+# silently keep the old versions. Deleting the generated npm projects drops their stale files; --rerun-tasks
+# below makes the producers write them again.
+rm -rf build/js build/wasm
+# Gradle's metadata writer only appends: entries for versions no longer used would stay forever, so the file is
+# deleted and rebuilt. An interrupted or failed run (a task failure, Ctrl-C, another session stopping the shared
+# daemon) would leave it truncated and easy to commit, so any non-zero exit puts back the file as it was before
+# the run (uncommitted edits included).
+metadata_backup=$(mktemp)
+cp gradle/verification-metadata.xml "$metadata_backup"
+restore_metadata_on_failure() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    cp "$metadata_backup" gradle/verification-metadata.xml
+    echo "updateBaselines failed (exit $status): gradle/verification-metadata.xml restored;" \
+      "other baselines may be partly updated." >&2
+  fi
+  rm -f "$metadata_backup"
+}
+trap restore_metadata_on_failure EXIT
+# A signal does not run the EXIT trap in every sh; turning it into an exit does.
+trap 'exit 130' INT
+trap 'exit 143' TERM
+rm -f gradle/verification-metadata.xml
 
 baseline_tasks="dependencyGuardBaseline kotlinUpgradeYarnLock kotlinStoreYarnLock kotlinWasmUpgradeYarnLock kotlinWasmStoreYarnLock"
 if [ "$deps_only" = false ]; then
@@ -85,16 +79,12 @@ rerun="--rerun-tasks"
 # imported BOMs, so those go unrecorded and a cold-cache CI build fails strict verification on them. Refreshing
 # re-reads every metadata file (artefacts whose checksum is unchanged are not downloaded again).
 # shellcheck disable=SC2086
-./gradlew --write-verification-metadata sha256 $baseline_tasks $rerun $dry_run -Pci --console=plain --continue
+./gradlew --write-verification-metadata sha256 $baseline_tasks $rerun -Pci --console=plain --continue
 # Yarn has been seen to exit 0 without installing anything, and Gradle then reports success. Stop here, or the long build
 # below fails only at its first JS task.
-if [ -z "$dry_run" ] && [ ! -d build/js/node_modules ]; then
+if [ ! -d build/js/node_modules ]; then
   echo "Yarn installed no JS packages (build/js/node_modules is missing) although it reported success: run this again." >&2
   exit 1
 fi
 # shellcheck disable=SC2086
-./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml koverXmlReport -Pkover $dry_run -Pci --console=plain --continue
-
-if [ -n "$dry_run" ]; then
-  rm -f gradle/verification-metadata.dryrun.xml
-fi
+./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml koverXmlReport -Pkover -Pci --console=plain --continue

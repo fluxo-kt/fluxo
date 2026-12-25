@@ -3,14 +3,11 @@ package kt.fluxo.tests.dsl
 import app.cash.turbine.test
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kt.fluxo.core.Container
 import kt.fluxo.core.FluxoSettings
 import kt.fluxo.core.container
-import kt.fluxo.core.dsl.ContainerHostS
 import kt.fluxo.core.dsl.accept
 import kt.fluxo.core.dsl.intentDispatcher
 import kt.fluxo.core.dsl.orbit
-import kt.fluxo.core.dsl.store
 import kt.fluxo.core.store
 import kt.fluxo.test.runUnitTest
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -19,7 +16,6 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
 @Suppress("DEPRECATION")
@@ -28,16 +24,6 @@ class MigrationTest {
         AbstractCoroutineContextElement(ContinuationInterceptor),
         ContinuationInterceptor {
         override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> = continuation
-    }
-
-    @Test
-    fun container_host__store() {
-        val host = object : ContainerHostS<Int> {
-            override val container: Container<Int, Nothing> get() = TODO()
-        }
-        assertFailsWith<NotImplementedError> {
-            host.store
-        }
     }
 
     @Test

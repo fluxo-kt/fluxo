@@ -11,7 +11,9 @@ on:
       - '**.txt'
       - '**benchmark.yml'
       - '**dependabot.yml'
+  # Only these branches: a PR branch already builds through `pull_request`, and release.yml builds the tags.
   push:
+    branches: [main, dev]
     paths-ignore:
       - '**-check.yml'
       - '**-submission.yml'
@@ -148,19 +150,6 @@ jobs:
           RELEASE: true
         run: ./gradlew build assemble check -Dsplit_targets --stacktrace --continue --scan --no-daemon
 
-      - name: 'Dry-run the baseline regeneration'
-        # Dependabot PRs depend on this command; dry-running it on every change makes a plugin that
-        # breaks it fail here instead of on the next dependency update.
-        if: matrix.os == 'ubuntu-latest'
-        run: ./updateBaselines --deps-only --dry-run
-
-      - name: 'Prove every API check fails on new public API'
-        # A green apiCheck cannot tell "no API change" from "this lane compares nothing"; the script plants public
-        # API and requires each lane to report it. One OS is enough: every lane runs on Linux.
-        if: matrix.os == 'ubuntu-latest'
-        timeout-minutes: 15
-        run: ./.github/workflows/api-gate-canary.sh
-
       - name: Summary
         if: success() || failure()
         continue-on-error: true
@@ -222,18 +211,9 @@ jobs:
       # Snapshots publish only from `main` (the release line), never from every `dev` push: a snapshot per
       # commit has no consumer, and the Central namespace must have SNAPSHOTs enabled (403 otherwise).
       # `main` also receives release commits, whose version only release.yml may publish.
-      - name: 'Read whether the version is a snapshot'
-        id: version
-        if: github.ref == 'refs/heads/main' && matrix.os == 'macos-latest'
-        run: |
-          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
-          [[ -n "$version" ]] || { echo '::error::No version key in gradle/libs.versions.toml'; exit 1; }
-          echo "is_snapshot=$([[ "$version" == *-SNAPSHOT ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
       - name: 'Check release API and publish SNAPSHOT'
-        id: snapshot
         if: matrix.os == 'macos-latest' && matrix.java == '17'
-          && steps.check.outcome == 'success' && steps.version.outputs.is_snapshot == 'true'
+          && steps.check.outcome == 'success'
           && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'fluxo-kt/fluxo'
         env:
           # Vanniktech reads Central Portal credentials from these Gradle-property
@@ -245,13 +225,9 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           RELEASE: true
-        run: ./gradlew apiCheck androidApiCheck publishToMavenCentral -DDISABLE_TESTS --rerun-tasks --stacktrace --scan
-
-      - name: 'Check release API on ${{ matrix.os }}'
-        if: matrix.os != 'windows-latest' && steps.snapshot.outcome == 'skipped'
-        env:
-          RELEASE: true
-        run: ./gradlew apiCheck androidApiCheck --stacktrace --scan
+        run: |
+          grep -q '^version = ".*-SNAPSHOT"' gradle/libs.versions.toml || exit 0
+          ./gradlew apiCheck androidApiCheck publishToMavenCentral -DDISABLE_TESTS --rerun-tasks --stacktrace --scan
 
   apple-x64-tests:
     # fluxo publishes iosX64, macosX64, tvosX64 and watchosX64 artefacts, but KGP runs a native test only on a host

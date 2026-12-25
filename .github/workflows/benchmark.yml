@@ -26,7 +26,6 @@ permissions:
   contents: read
 
 env:
-  TRIGGER_COUNTER: 15
   GRADLE_OPTS: "-Dorg.gradle.daemon=false \
   -Dorg.gradle.configuration-cache=false \
   -Dorg.gradle.vfs.watch=false \
@@ -42,7 +41,8 @@ jobs:
         #  https://www.ojalgo.org/2019/02/quick-test-to-compare-hotspot-and-openj9/
         # JMH runtime JDK: the benchmarks' javaLangTarget (comparison libraries need Java 21+).
         java: [ '25' ]
-        os: [ 'macos', 'windows', 'ubuntu' ]
+        # A push needs only the allocation comparison, which runs on Ubuntu; the weekly run times every OS.
+        os: ${{ fromJSON(github.event_name == 'schedule' && '["macos", "windows", "ubuntu"]' || '["ubuntu"]') }}
 
     name: '${{ matrix.os }} JDK${{ matrix.java }} benchmark'
     runs-on: '${{ matrix.os }}-latest'

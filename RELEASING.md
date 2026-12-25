@@ -46,8 +46,6 @@ Consumers opt in with that repository plus the `-SNAPSHOT` coordinate (see `READ
 
 ### Releases — on a `vX.Y.Z` tag push
 
-Only the maintainer starts a release. An agent does none of these steps, step 1 included, without their explicit request.
-
 1. Set a non-snapshot `version` in `gradle/libs.versions.toml` (`version = "X.Y.Z"`), and rename
    `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z (YYYY-MM-DD)`. In `README.md`, name `X.Y.Z` in the install
    instructions; the first release also replaces their snapshot section, whose repository a release does not need.

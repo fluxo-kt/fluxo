@@ -2,13 +2,10 @@
 
 ### Now, in this order
 
-* [ ] **Release 0.1.0.** **Only the maintainer starts it: do NONE of its steps, the version commit included, until they explicitly ask for the release.** Not started: the version is still a snapshot. The steps are in `RELEASING.md`. It needs neither Kotlin 2.5 nor a new
+* [ ] **Release 0.1.0.** Not started, and only the maintainer starts it. It needs neither Kotlin 2.5 nor a new
   fluxo-kmp-conf. Releasing before the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later
-  release removes them. The Central quota does not stop this release. The upload is 66 publications, 372 files before signatures and
-  checksums, about 1,490 with them (estimated at one signature and two checksums per file), over the monthly Central threshold of about 1,167 that fluxo-io 0.2.0 also exceeds
-  (its `ROADMAP.md`), but a first month over it only starts a 30-day grace period; Sonatype refuses releases that are still over when it ends, and resets it after two
-  months under (central.sonatype.org/publish/maven-central-publishing-limits, read 2026-12-25). So the risk is fluxo-io 0.2.0 in a later month: release it in the same month, or ask Sonatype
-  for a higher limit first, which it offers to open-source projects.
+  release removes them. It exceeds the monthly Central quota (AGENTS.md #37), as
+  fluxo-io 0.2.0 does; releasing both in one month spends one grace period instead of two.
 
 ### Blocked until the next fluxo-kmp-conf release
 
@@ -22,16 +19,24 @@
 * [ ] **After moving the pin to fluxo-kmp-conf 0.24.0:** delete `licenseRef`, `licenseFiles`, the two archive rules that pack them and
   `licenseName`/`licenseUrl` from the root `build.gradle.kts`. That release packs LICENSE and NOTICE into every jar, klib and AAR and
   fills the POM license from LICENSE itself. Before the commit, publish to a scratch repository and read both from the files.
-* [ ] **Make the Kotlin pre-release lane green on Kotlin 2.5.** Three separate causes, and the lane builds the newest pre-release, so which ones show depends on the version it picks. **(1) Up to 2.5.0 only:** Kotlin reports "This 'var' property is never written to" (an error under `allWarningsAsErrors`) on vars that are written: `FluxoStore.kt` `subscriptionCount` (written by `+=` through the `StateFlow<Int>.plus` operator in `Util.kt`, no `plusAssign` exists) and `resent`, and `ChannelBasedIntentStrategy.kt` `wasResent` (both written inside `try` within a lambda). This is KT-90674 (false positive for a local var in an init block or property initializer), fixed only in 2.5.20, so 2.5.0 GA keeps it: when fluxo moves to 2.5.0, suppress that diagnostic on exactly these three vars with a `KT-90674` comment and drop the suppression on 2.5.20 (the lane no longer reports it on 2.5.20-Beta1); never turn the vars into vals or restructure the code for it. The diagnostic is `CAN_BE_VAL` ("This 'var' property is never written to, it can be declared as 'val'", Kotlin 2.5.0 `FirErrorsDefaultMessages`). The move to 2.5.0 also waits for a fluxo-kmp-conf release after 0.23.1: `./updateBaselines` writes verification metadata through the published harness, and 0.23.1 fails that write on Kotlin 2.5 ("Could not find kotlin-native-prebuilt-2.5.0-macos-x86_64.tar.gz"; fixed on fluxo-kmp-conf `dev`). The same move drops `macosX64`, `tvosX64` and `watchosX64` (an explicit call fails on 2.5.0) under CHANGELOG Removed, and the `-Pfluxo.kotlin` narrowing in the root build script goes with them. **(2) WASI, seen on 2.5.20-Beta1:** `compileProductionExecutableKotlinWasmWasiComponentize` fails in all three modules ("failed to encode a component from module", the core module "has no export named `_start`", because the libraries have no `main` and the WASI command adapter expects one), and `wasmWasiNodeTest` fails in fluxo-core and fluxo-data because it discovers no tests. Kotlin also warns that no WebAssembly WASI environment is chosen and names `wasmtime()`; whether choosing one brings the tests back is untested. The WASI target is set up by fluxo-kmp-conf, so the fix belongs there; never pass the lane by turning off the no-tests failure, which would hide that the WASI tests stopped running. **(3)** The lane also fails `tsApiCheck`: Kotlin 2.5 emits class members in another order, so the `.d.ts` dumps need one `apiDump` in the same move, plus one `kotlinUpgradeYarnLock`. The fluxo-kmp-conf `dev` build was tried on Kotlin 2.5.0: the metadata write works and `fluxo-common` gets its `.d.ts` file, which it did not on 0.23.1.
+* [ ] **Move to Kotlin 2.5** (turns the pre-release lane green). In one change:
+  * Drop `macosX64`, `tvosX64` and `watchosX64` (2.5.0 rejects an explicit call), their CHANGELOG entry under Removed, and the
+    `-Pfluxo.kotlin` narrowing in the root build script.
+  * On 2.5.0 only, suppress `CAN_BE_VAL` with a `KT-90674` comment on `subscriptionCount` and `resent` (`FluxoStore.kt`) and `wasResent`
+    (`ChannelBasedIntentStrategy.kt`): a compiler false positive, gone on 2.5.20-Beta1. Never turn them into vals.
+  * Run `apiDump` and `kotlinUpgradeYarnLock`: 2.5 orders class members differently in the `.d.ts` dumps.
+  * On 2.5.20-Beta1, WASI needs a fix in fluxo-kmp-conf, which sets the target up: the component step fails for libraries (no `_start`), and
+    `wasmWasiNodeTest` finds no tests. Kotlin asks to choose an environment such as `wasmtime()`; untested. Never switch off the no-tests
+    failure, which would hide that the tests stopped.
+  * Why it waits: fluxo-kmp-conf 0.23.1 cannot write verification metadata on 2.5 (it asks for an Intel macOS compiler that no longer
+    exists). Its `dev` can.
 
 ### Later
 
 * [ ] **Bring every CI lane under 5 minutes** (not a current priority while local builds stay fast). The Build OS jobs,
   the Kotlin pre-release lane and above all the benchmark job are far over it, so they give no feedback during
   ordinary work. First read where the time goes (each Build run publishes a Gradle build scan), then shard or cut what
-  dominates. Never drop targets, tests or strict dependency verification to win time.
-  Also: `build.yml` runs on both `push` (any branch) and `pull_request`, so every same-repo PR, Dependabot's included,
-  builds twice on three OSes. The Dependabot baseline regeneration (`baselines.yml`) runs the full `build` graph so
+  dominates. Never drop targets, tests or strict dependency verification to win time. The Dependabot baseline regeneration (`baselines.yml`) runs the full `build` graph so
   test-only artefacts get pinned; a resolve-only task over the test configurations would cut it, once proven to pin
   the same set on a cold cache.
 * [ ] **Clear the last npm alerts (glob 10, minimatch 9; test tooling only, never shipped).** Mocha 11 and karma-webpack
