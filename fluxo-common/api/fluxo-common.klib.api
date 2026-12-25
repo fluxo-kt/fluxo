@@ -11,15 +11,11 @@ open annotation class kt.fluxo.common.annotation/ExperimentalFluxoApi : kotlin/A
     constructor <init>() // kt.fluxo.common.annotation/ExperimentalFluxoApi.<init>|<init>(){}[0]
 }
 
-open annotation class kt.fluxo.common.annotation/InlineOnly : kotlin/Annotation { // kt.fluxo.common.annotation/InlineOnly|null[0]
-    constructor <init>() // kt.fluxo.common.annotation/InlineOnly.<init>|<init>(){}[0]
-}
-
 open annotation class kt.fluxo.common.annotation/InternalFluxoApi : kotlin/Annotation { // kt.fluxo.common.annotation/InternalFluxoApi|null[0]
     constructor <init>() // kt.fluxo.common.annotation/InternalFluxoApi.<init>|<init>(){}[0]
 }
 
 // Targets: [native, wasmJs, wasmWasi]
-open annotation class kt.fluxo.common.annotation/FluxoJsExport : kotlin/Annotation { // kt.fluxo.common.annotation/FluxoJsExport|null[0]
-    constructor <init>() // kt.fluxo.common.annotation/FluxoJsExport.<init>|<init>(){}[0]
+open annotation class kt.fluxo.common.annotation/FluxoJsExport : kotlin/Annotation { // kt.fluxo.common.annotation/FluxoJsExport|null[1]
+    constructor <init>() // kt.fluxo.common.annotation/FluxoJsExport.<init>|<init>(){}[1]
 }
