@@ -10,6 +10,8 @@ import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
 import java.net.URI
 
 // Security pins (catalog bundle `pinned-security`) for the classes the build actually runs. The harness pins the
@@ -253,6 +255,12 @@ allprojects {
         p.tasks.named { it.startsWith("dependencyGuard") || "UmbrellaPackageIdentifier" in it }
     }
     tasks.named { it.startsWith("spotless") }.configureEach { mustRunAfter(tasksWritingWhereSpotlessReads) }
+
+    // The harness gives Node tests 10 s, and a healthy test ran past that on an overloaded machine. This limit must stay
+    // above the tests' own one (`DEFAULT_TEST_TIMEOUT_MS`), which reports a hung test with its cause.
+    tasks.withType<KotlinJsTest>().configureEach {
+        doFirst { ((this as KotlinJsTest).testFramework as? KotlinMocha)?.timeout = "90s" }
+    }
 
     configurations.configureEach {
         resolutionStrategy.eachDependency {
