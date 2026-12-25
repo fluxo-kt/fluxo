@@ -1,6 +1,7 @@
 package kt.fluxo.tests
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
@@ -116,11 +117,6 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
         store.closeAndWait()
     }
 
-
-    // TODO: UncompletedCoroutinesError: After waiting for 5s, the test coroutine is not completing
-    //  jvm
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4756275550/jobs/8451589421#step:8:483
-    //  https://github.com/fluxo-kt/fluxo/actions/runs/4759202632/jobs/8458210085#step:8:1318
     @Test
     fun test_does_not_hang_when_using_repeatOnSubscription() = runUnitTest {
         val host = TestMiddleware()
@@ -131,8 +127,9 @@ internal class RepeatOnSubscriptionTest : CoroutineScopeAwareTest() {
 
         assertEquals(initialState, host.container.value)
 
-        val states = host.container.take(2).toList()
-        assertContentEquals(listOf(initialState, State(42)), states)
+        // Never count emissions here (`take(2)`): the store runs on another thread and can reach the new state before
+        // this collector gets its first value. A StateFlow then emits only the latest state, and the test waits forever.
+        host.container.first { it == State(42) }
 
         host.container.closeAndWait()
     }
