@@ -4,6 +4,8 @@
 
 ### Breaking changes (consumer-facing)
 
+- **The license is now [MITNC 1.1](LICENSE) (MIT + No Capture), was Apache-2.0.** Everyone may use, change and
+  sell the library except the AI labs that section 2(a) excludes.
 - **JDK 17+ required at runtime** (was Java 8). Class-file major version 61.
   Bytecode targets Java 17; consumers on older JREs cannot load the artefacts.
 - **Kotlin floor: 2.3 for JVM/Android, 2.4 for JS/Wasm/Native** (was 1.8). Built with

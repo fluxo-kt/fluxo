@@ -1,3 +1,8 @@
+/*
+ * Contains code or documentation adapted from Ballast (https://github.com/copper-leaf/ballast), changed for Fluxo.
+ * Copyright (c) 2021, Copper Leaf. BSD 3-Clause License: see NOTICE.
+ */
+
 package kt.fluxo.core.internal
 
 import kotlinx.atomicfu.atomic

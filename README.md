@@ -5,7 +5,7 @@
 [![Kotlin Version][badge-kotlin]][badge-kotlin-link]
 [![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/fluxo-kt/fluxo/branch/dev/graph/badge.svg?token=LKCNVWR8QC)](https://codecov.io/gh/fluxo-kt/fluxo)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 ![Kotlin Multiplatform][badge-kmp]
 ![JVM][badge-jvm] ![badge][badge-android]
@@ -300,10 +300,15 @@ For the versions available, see the [tags on this repository](../../tags).
 
 ### License
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
-This project is licensed under the Apache License, Version 2.0 — see the
-[license](LICENSE) file for details.
+Open source under [MITNC 1.1](LICENSE) (MIT + No Capture). Use, change, ship and sell it
+freely, unless you are an AI lab that section 2(a) of the license excludes. Copies of the library
+keep the license text. You can still show the code to an AI service for your own work. Code published before 0.1.0 stays under Apache-2.0.
+
+Parts adapted from other projects keep their own license, named at the top of each such file:
+[Ballast](https://github.com/copper-leaf/ballast) (BSD 3-Clause) and
+[kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) (Apache-2.0). Their full texts are in [NOTICE](NOTICE).
 
 
 [^1]: BLoC stands for [Business Logic Components](https://web.archive.org/web/20221205073553/https://www.didierboelens.com/2018/08/reactive-programming-streams-bloc/),

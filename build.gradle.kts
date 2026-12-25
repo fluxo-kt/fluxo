@@ -45,6 +45,10 @@ val isRelease by isRelease()
 // JitPack serves (JITPACK/GROUP/ARTIFACT/VERSION), so only the Dokka switch below reads the flag.
 val jitpack = providers.environmentVariable("JITPACK").orNull == "true"
 
+// The release workflow sets SCM_TAG; snapshots publish from main. `publicationConfig` has its own `scmTag`, but it is
+// still null while the block runs.
+val licenseRef = providers.environmentVariable("SCM_TAG").orElse("main")
+
 // Setup project defaults.
 fkcSetupRaw {
     explicitApi()
@@ -74,13 +78,16 @@ fkcSetupRaw {
     group = "io.github.fluxo-kt"
 
     // Publish all library modules to Maven Central (Central Portal) via vanniktech.
-    // POM name/URL/SCM derive from projectName/githubProject/group above; license
-    // defaults to Apache-2.0 (matches LICENSE). Mirrors the sibling harness config.
+    // POM name/URL/SCM derive from projectName/githubProject/group above. The harness defaults the license to
+    // Apache-2.0, so it is set here to match LICENSE.
     enablePublication = true
     publicationConfig {
         developerId = "amal"
         developerName = "Art Shendrik"
         developerEmail = "artyom.shendrik@gmail.com"
+        licenseName = "MIT + No Capture License (MITNC-1.1)"
+        // The release tag, not a branch: a published version keeps the license it was released with.
+        licenseUrl = "https://github.com/fluxo-kt/fluxo/blob/${licenseRef.get()}/LICENSE"
     }
     // Release javadoc jars carry Dokka HTML API docs. The harness wires Dokka into the javadoc jar only for
     // non-SNAPSHOT versions (the output is large); snapshots publish an empty javadoc jar, which Central accepts.
@@ -227,7 +234,17 @@ if (gradle.includedBuilds.any { it.projectDir == localHarnessDir }) {
 // Read here, not inside allprojects {}: the catalog accessor is a root-script member.
 val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.version}" }
 
+// Every copy must carry the license texts, and consumers get only the published files (each target has a sources jar).
+// Only these two names: Android packaging drops their duplicates by default and fails on any other.
+val licenseFiles = layout.projectDirectory.files("LICENSE", "NOTICE")
+
 allprojects {
+    // The supertype: Kotlin registers sources jars as `org.gradle.jvm.tasks.Jar`, not as the script-default `Jar`.
+    tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach { metaInf { from(licenseFiles) } }
+    tasks.withType<Zip>().named { it.startsWith("bundle") && it.endsWith("Aar") }.configureEach {
+        from(licenseFiles) { into("META-INF") }
+    }
+
     // `dependencyGuard` declares its whole project directory as output, and Spotless reads that directory, nested modules
     // included. With no order between them Gradle fails Spotless ("uses this output of task") whenever one build runs
     // both, as `check` does. The Swift package tasks that Kotlin adds on macOS overlap the same way, but there the failure

@@ -1,3 +1,8 @@
+/*
+ * Contains documentation adapted from kotlinx.coroutines (https://github.com/Kotlin/kotlinx.coroutines), changed for Fluxo.
+ * Copyright 2016-2024 JetBrains s.r.o. Apache License 2.0: see NOTICE.
+ */
+
 package kt.fluxo.core.intent
 
 import kotlinx.coroutines.CancellationException

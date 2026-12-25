@@ -1,3 +1,12 @@
+/*
+ * Contains code or documentation adapted from Ballast (https://github.com/copper-leaf/ballast), changed for Fluxo.
+ * Copyright (c) 2021, Copper Leaf. BSD 3-Clause License: see NOTICE.
+ */
+/*
+ * Contains documentation adapted from kotlinx.coroutines (https://github.com/Kotlin/kotlinx.coroutines), changed for Fluxo.
+ * Copyright 2016-2024 JetBrains s.r.o. Apache License 2.0: see NOTICE.
+ */
+
 @file:Suppress("TooManyFunctions", "TooGenericExceptionCaught")
 
 package kt.fluxo.core.internal
