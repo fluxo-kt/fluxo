@@ -40,6 +40,7 @@
 - **Android apps minified with R8 build.** R8 failed with `Missing class javax.annotation.concurrent.ThreadSafe`:
   `@ThreadSafe` and `@NotThreadSafe` in `kt.fluxo.core.annotation` are now ordinary annotations, no longer aliases
   of classes the library does not ship.
+- **The JS artefacts no longer ask for `kotlin-dom-api-compat`**, a browser library Fluxo does not use.
 - **`fluxo-core` exposes kotlinx-coroutines (1.11.0) as an API dependency.** Its public
   types (`Store` is a `StateFlow` and `CoroutineScope`) come from coroutines, which consumers
   previously had to declare themselves or fail with `Unresolved reference 'kotlinx'`.
@@ -51,7 +52,7 @@
   run on Node's WASI).
 - **API docs in release javadoc jars.** Release artefacts publish Dokka-generated HTML
   docs (with source links to the release tag) instead of an empty javadoc jar.
-- **Signatures and SBOMs.** Each GitHub release carries a Sigstore bundle per artefact and a CycloneDX SBOM per module;
-  `RELEASING.md` shows how to verify them.
+- **Signed build provenance.** `gh attestation verify <file> -R fluxo-kt/fluxo` proves that a release artefact was built by
+  this repository's release workflow.
 - **Any commit via JitPack**: `com.github.fluxo-kt.fluxo:<module>:<commit>` from
   `https://jitpack.io`, every target included (see `README.md`).

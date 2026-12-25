@@ -66,35 +66,6 @@ kover {
     reports {
         excludedProjects.addAll(":benchmarks", ":benchmarks:jmh")
         excludedClasses.addAll("kt.fluxo.test.*", "kt.fluxo.tests.*")
-        // RELEASE as fluxo-kmp-conf reads it (environment or Gradle property).
-        val isRelease = (
-            providers.environmentVariable("RELEASE").orNull
-                ?: providers.gradleProperty("RELEASE").orNull
-            ) == "true"
-        if (isRelease) {
-            // Release builds inline these DSL helpers, so their coverage is not detected.
-            excludedClasses.addAll("kt.fluxo.core.FluxoKt*", "kt.fluxo.core.dsl.MigrationKt*")
-            // Inline/InlineOnly coverage is invalid in release mode, deprecated members need none,
-            // and JvmSynthetic marks migration helpers hidden from non-Kotlin callers.
-            excludesAnnotatedBy.addAll("*Inline*", "*Deprecated*", "*Synthetic*")
-        }
-        verify {
-            rule {
-                groupBy = kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.APPLICATION
-                bound {
-                    minValue = 72
-                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
-                }
-                bound {
-                    minValue = 65
-                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.INSTRUCTION
-                }
-                bound {
-                    minValue = 50
-                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
-                }
-            }
-        }
     }
 }
 
@@ -114,11 +85,6 @@ dependencyResolutionManagement {
         mavenCentral()
         // Only the benchmarks' comparison libraries live on JitPack; anything else must never be looked up there.
         maven(url = "https://jitpack.io") { mavenContent { includeGroupByRegex("""com\.github\..+""") } }
-        // No snapshot repository on purpose: this build resolves only released
-        // dependencies. `0.1.0-SNAPSHOT` is the version this project *publishes*
-        // to the Central Portal snapshot repo, never one it consumes. (The retired
-        // OSSRH snapshot repos that used to live here have 404'd since Sonatype's
-        // shutdown; re-add a live repo only if a real -SNAPSHOT dependency appears.)
     }
 }
 

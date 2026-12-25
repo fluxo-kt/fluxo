@@ -2,7 +2,6 @@
 
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
-import java.net.URI
 
 // Security pins (catalog bundle `pinned-security`) for the classes the build actually runs. The harness pins the
 // same bundle with `eachDependency`, but it registers them inside its own apply(), after `plugins {}`
@@ -74,7 +73,7 @@ fkcSetupRaw {
         developerEmail = "artyom.shendrik@gmail.com"
     }
     // Release javadoc jars carry Dokka HTML API docs. The harness wires Dokka into the javadoc jar only for
-    // non-SNAPSHOT versions (the output is large); snapshots publish an empty javadoc jar, which Central accepts.
+    // non-SNAPSHOT versions (the output is large).
     // Not on JitPack: its commit version counts as a release, and the source links would name a nonexistent tag.
     useDokka = !jitpack
 
@@ -119,51 +118,11 @@ if (gradle.includedBuilds.any { it.projectDir == localHarnessDir }) {
     }
 }
 
-// Read here, not inside allprojects {}: the catalog accessor is a root-script member.
-val kotlinStdlibJs = libs.kotlin.stdlib.js.get().let { "${it.module}:${it.version}" }
-
 allprojects {
     // The harness gives Node tests 10 s, and a healthy test ran past that on an overloaded machine. This limit must stay
     // above the tests' own one (`DEFAULT_TEST_TIMEOUT_MS`), which reports a hung test with its cause.
     tasks.withType<KotlinJsTest>().configureEach {
         doFirst { ((this as KotlinJsTest).testFramework as? KotlinMocha)?.timeout = "90s" }
-    }
-
-    configurations.configureEach {
-        resolutionStrategy.eachDependency {
-            if (requested.name == "kotlin-dom-api-compat") {
-                // Exclude unused DOM API.
-                useTarget(kotlinStdlibJs)
-            }
-        }
-    }
-
-    // FIXME: Setup automatically.
-    plugins.withType<org.jetbrains.dokka.gradle.DokkaPlugin> {
-        extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension> {
-            dokkaSourceSets {
-                configureEach {
-                    if (name.startsWith("ios")) {
-                        displayName.set("ios")
-                    }
-
-                    sourceLink {
-                        localDirectory.set(rootDir)
-                        // Releases link to their vX.Y.Z tag (RELEASING.md), snapshots to main, the branch they publish from.
-                        // Lazy: the harness assigns the project version during configuration. Dokka runs only for
-                        // release versions (useDokka above), so the snapshot branch is a fallback, not a live path.
-                        remoteUrl.set(
-                            provider {
-                                val projectVersion = version.toString()
-                                val ref = if (projectVersion.endsWith("-SNAPSHOT")) "main" else "v$projectVersion"
-                                URI("https://github.com/fluxo-kt/fluxo/blob/$ref")
-                            },
-                        )
-                        remoteLineSuffix.set("#L")
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -181,7 +140,7 @@ allprojects {
 // No resolution can fix braces <= 3.0.3 (GHSA-vfj7-8cjw-p6xm, DoS on deeply nested patterns), reached only via
 // KGP's Karma fork and its file watcher: no patched version exists (read 2026-10-07), so Dependabot alert #248
 // is dismissed as tolerable risk (test-only; the patterns are this build's own). Once the advisory lists a
-// patched version, add a resolution here, reopen the alert and delete the ignore in .kotlin-js-store/osv-scanner.toml.
+// patched version, add a resolution here and reopen the alert.
 // glob 10 and minimatch 9 (GHSA-3g3m-2fjr-6pw4, GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249) are patched only from
 // glob 13 and minimatch 11, majors that mocha 11 and karma-webpack do not accept; they match only this build's own
 // test-file patterns. A resolution for them must be limited to those two requesters, because Karma needs minimatch 3.

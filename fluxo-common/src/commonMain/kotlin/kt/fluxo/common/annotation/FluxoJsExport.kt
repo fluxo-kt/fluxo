@@ -1,10 +1,14 @@
 package kt.fluxo.common.annotation
 
 /**
- * Exports declarations on Kotlin/JS while staying a no-op on targets whose
- * JavaScript export support is narrower than the Fluxo public API surface.
+ * [kotlin.js.JsExport] on Kotlin/JS, and nothing on every other target.
+ *
+ * The standard `JsExport` also applies to Kotlin/Wasm, which can export only top-level functions and rejects
+ * the classes Fluxo exports to JavaScript.
  */
 @InternalFluxoApi
+@OptionalExpectation
+@OptIn(ExperimentalMultiplatform::class)
 @Target(
     AnnotationTarget.CLASS,
     AnnotationTarget.PROPERTY,

@@ -71,7 +71,7 @@ rerun="--rerun-tasks"
 # Both invocations write verification metadata: settings.gradle.kts fails a CI=true build that neither verifies
 # strictly nor writes metadata, and the second invocation covers the full CI graph. The second runs `build` WITH tests
 # (test-only configurations must resolve; -DDISABLE_TESTS drops them) and checks the fresh baselines;
-# cyclonedxBom reaches SBOM-only transitive POMs; fluxo-kmp-conf resolves the other CI hosts' Kotlin/Native,
+# fluxo-kmp-conf resolves the other CI hosts' Kotlin/Native,
 # Node and Binaryen archives during the metadata write; dokkaGeneratePublicationHtml
 # resolves the Dokka generator that only release builds run (their javadoc jars), so a release stays strict-clean.
 # --refresh-dependencies (second invocation only, its graph contains the first's): the writer records only the
@@ -87,4 +87,4 @@ if [ ! -d build/js/node_modules ]; then
   exit 1
 fi
 # shellcheck disable=SC2086
-./gradlew --write-verification-metadata sha256 --refresh-dependencies build cyclonedxBom dokkaGeneratePublicationHtml koverXmlReport -Pkover -Pci --console=plain --continue
+./gradlew --write-verification-metadata sha256 --refresh-dependencies build dokkaGeneratePublicationHtml koverXmlReport -Pkover -Pci --console=plain --continue

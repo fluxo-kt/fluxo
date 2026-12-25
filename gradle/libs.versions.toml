@@ -47,7 +47,6 @@ dokka = "2.3.1"
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 # https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-coroutines-core
 coroutines = "1.11.0"
-kotlinx-browser = "0.6.1"
 
 # Android Plugin for Gradle.
 # https://maven.google.com/web/index.html#com.android.tools.build:gradle
@@ -118,7 +117,6 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-debug = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-debug", version.ref = "coroutines" }
 kotlinx-coroutines-reactive = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactive", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
-kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
 
 # https://mvnrepository.com/artifact/org.jetbrains/annotations
 jetbrains-annotation = { module = "org.jetbrains:annotations", version = "26.1.0" }
@@ -156,13 +154,10 @@ jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", ver
 bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 # One BouncyCastle release train: bcpkix must match bcprov.
 bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
-# AGP lint/sdk-common bring commons-lang3, httpclient, jdom2 and jose4j; sigstore-java brings httpclient5/httpcore5;
+# AGP lint/sdk-common bring commons-lang3, httpclient, jdom2 and jose4j.
 # KGP's swift-export tooling brings opentelemetry-api.
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.22.0" }
 httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
-httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version = "5.7" }
-httpcore5 = { module = "org.apache.httpcomponents.core5:httpcore5", version = "5.5.1" }
-httpcore5-h2 = { module = "org.apache.httpcomponents.core5:httpcore5-h2", version = "5.5.1" }
 jdom2 = { module = "org.jdom:jdom2", version = "2.0.6.1" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version = "0.9.7" }
 opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api", version = "1.69.1" }
@@ -219,9 +214,6 @@ pinned-security = [
     "freemarker",
     "commons-lang3",
     "httpclient",
-    "httpclient5",
-    "httpcore5",
-    "httpcore5-h2",
     "jdom2",
     "jose4j",
     "opentelemetry-api",
@@ -242,17 +234,6 @@ kotlin-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 kotlinx-atomicfu = { id = "org.jetbrains.kotlinx.atomicfu", version.ref = "atomicfu" }
 
 vanniktech-mvn-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-mvn-publish" }
-
-# Supply-chain: Sigstore SLSA signing — emits per-publication `*.sigstore.json`
-# bundles alongside the maven-publish artefacts. Plugin auto-attaches to every
-# `MavenPublication` on the module it's applied to.
-# https://plugins.gradle.org/plugin/dev.sigstore.sign
-sigstore-sign = { id = "dev.sigstore.sign", version = "2.4.0" }
-
-# Supply-chain: CycloneDX SBOM — `cyclonedxBom` task emits a JSON Software Bill
-# of Materials covering direct + transitive deps with SPDX coordinates.
-# https://plugins.gradle.org/plugin/org.cyclonedx.bom
-cyclonedx-bom = { id = "org.cyclonedx.bom", version = "3.6.1" }
 
 android-app = { id = "com.android.application", version.ref = "android-gradle-plugin" }
 android-lib = { id = "com.android.library", version.ref = "android-gradle-plugin" }
