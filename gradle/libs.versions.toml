@@ -175,6 +175,9 @@ freemarker = { module = "org.freemarker:freemarker", version = "2.3.35" }
 # Dokka 2.2.0's HTML generator brings jsoup 1.16.1 (GHSA-65r4-943x-97jj: < 1.23.2).
 # https://mvnrepository.com/artifact/org.jsoup/jsoup
 jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
+# AGP, Lint and the Maven libraries bring 33.4.0 to 33.7.1 (GHSA-xxph-c9ww-hj94: <= 33.7.1).
+# https://mvnrepository.com/artifact/com.google.guava/guava
+guava = { module = "com.google.guava:guava", version = "33.8.0-jre" }
 
 # Benchmark comparison libraries (benchmarks/jmh only). Declared here, not as "group:artifact:" + version strings in
 # the build script, because Dependabot reads a catalog version only through a library or plugin entry.
@@ -226,6 +229,7 @@ pinned-security = [
     "jose4j",
     "opentelemetry-api",
     "jsoup",
+    "guava",
 ]
 
 
