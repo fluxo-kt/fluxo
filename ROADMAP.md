@@ -5,9 +5,11 @@
 * [ ] **Release 0.1.0.** The version, changelog date and README install steps are set; if the tag lands on another day, correct the changelog date first. The maintainer pushes `dev`, waits for green CI on that commit (it alone runs Linux and Windows), then tags
   it (`RELEASING.md`). It needs neither Kotlin 2.5 nor a new
   fluxo-kmp-conf. Releasing before the Kotlin 2.5 move means 0.1.0 ships `macosX64`, `tvosX64` and `watchosX64`, and a later
-  release removes them. Open, for the maintainer: which month to release in. The upload is 66 publications, 372 files before signatures and
+  release removes them. The Central quota does not stop this release. The upload is 66 publications, 372 files before signatures and
   checksums, about 1,490 with them (estimated at one signature and two checksums per file), over the monthly Central threshold of about 1,167 that fluxo-io 0.2.0 also exceeds
-  (its `ROADMAP.md`). Proposal: release both in one calendar month, so one overage covers both.
+  (its `ROADMAP.md`), but a first month over it only starts a 30-day grace period; Sonatype refuses releases that are still over when it ends, and resets it after two
+  months under (central.sonatype.org/publish/maven-central-publishing-limits, read 2026-12-25). So the risk is fluxo-io 0.2.0 in a later month: release it in the same month, or ask Sonatype
+  for a higher limit first, which it offers to open-source projects.
 
 ### Blocked until the next fluxo-kmp-conf release
 
