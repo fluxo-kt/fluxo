@@ -133,6 +133,8 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
         intentStrategy = conf.intentStrategy(scope = this)
 
         // region Prepare side effects handling, considering all possible strategies
+        // Written below; Kotlin before 2.5.20 reports a false "never written to" (KT-90674).
+        @Suppress("CAN_BE_VAL", "CompilerDiagnostics")
         var subscriptionCount = mutableState.subscriptionCount
         val sideEffectsSubscriptionCount: StateFlow<Int>?
         val sideEffectsStrategy = conf.sideEffectStrategy
@@ -170,6 +172,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
             //   on every remaining element in the channel's buffer.
             val seResendLock = Mutex()
             val channel = Channel<SideEffect>(conf.sideEffectBufferSize, BufferOverflow.SUSPEND) {
+                @Suppress("CAN_BE_VAL", "CompilerDiagnostics") // As above: KT-90674.
                 var resent = false
                 // Only one resending per moment to protect from the recursion.
                 if (coroutineContext.isActive && seResendLock.tryLock()) {

@@ -88,7 +88,7 @@ internal class SideEffectTest {
     @Test
     fun side_effects_are_not_multicast() = runUnitTest {
         val container = backgroundScope.container<Unit, Int>(Unit)
-        val result = MutableStateFlow<List<Int>>(listOf())
+        val result = MutableStateFlow<List<Int>>(emptyList())
         val block: suspend CoroutineScope.() -> Unit = {
             container.sideEffectFlow.collect {
                 do {

@@ -41,7 +41,7 @@ class FluxoResultTest {
             assertNull(it.error)
             assertEquals("NotLoaded(Value)", it.toString())
         }
-        for (it in arrayOf(notLoaded(emptyList<Nothing>()), notLoaded(listOf()))) {
+        notLoaded(emptyList<Nothing>()).let {
             assertTrue(it.isNotLoaded)
             assertTrue(it.isEmpty)
             assertFalse(it.isCached)
@@ -247,14 +247,12 @@ class FluxoResultTest {
     fun auto_detection_of_empty_collections() {
         for (it in arrayOf<Collection<Any?>>(
             emptyList(),
-            listOf(),
             mutableListOf(),
             arrayListOf(),
             emptySet(),
-            setOf(),
             mutableSetOf(),
             emptyMap<Any, Any>().keys,
-            mapOf<Any, Any>().values,
+            emptyMap<Any, Any>().values,
             mutableMapOf<Any, Any>().entries,
         ).flatMap(::packAsData)) {
             assertTrue(it.isEmpty)

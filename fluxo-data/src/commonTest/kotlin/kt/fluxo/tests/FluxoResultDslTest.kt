@@ -69,11 +69,11 @@ class FluxoResultDslTest {
         assertNotEquals(t, r.error)
         assertSame(t, r.error?.suppressedExceptions?.firstOrNull())
 
-        assertEquals(listOf(), null.resultOf { fail() }.error?.suppressedExceptions)
-        assertEquals(listOf(), 1.resultOf { fail() }.error?.suppressedExceptions)
-        assertEquals(listOf(), empty().resultOf { check(!isEmpty) }.error?.suppressedExceptions)
-        assertEquals(listOf(), success(1).resultOf { check(!isSuccess) }.error?.suppressedExceptions)
-        assertEquals(listOf(), failure(null).resultOf { check(!isFailure) }.error?.suppressedExceptions)
+        assertEquals(emptyList(), null.resultOf { fail() }.error?.suppressedExceptions)
+        assertEquals(emptyList(), 1.resultOf { fail() }.error?.suppressedExceptions)
+        assertEquals(emptyList(), empty().resultOf { check(!isEmpty) }.error?.suppressedExceptions)
+        assertEquals(emptyList(), success(1).resultOf { check(!isSuccess) }.error?.suppressedExceptions)
+        assertEquals(emptyList(), failure(null).resultOf { check(!isFailure) }.error?.suppressedExceptions)
     }
 
     @Test

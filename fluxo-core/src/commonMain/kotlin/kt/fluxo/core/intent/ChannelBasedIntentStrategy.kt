@@ -65,6 +65,8 @@ internal open class ChannelBasedIntentStrategy<Intent, State>(
         val intentResendLock = if (resendUndelivered) Mutex() else null
         @Suppress("LeakingThis")
         requestsChannel = createQueue {
+            // Written below; Kotlin before 2.5.20 reports a false "never written to" (KT-90674).
+            @Suppress("CAN_BE_VAL", "CompilerDiagnostics")
             var wasResent = false
             // Don't fall into the recursion, so only one resending per moment.
             if (intentResendLock?.tryLock() == true) {

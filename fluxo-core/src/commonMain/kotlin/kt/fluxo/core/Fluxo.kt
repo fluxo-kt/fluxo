@@ -11,7 +11,6 @@ package kt.fluxo.core
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kt.fluxo.core.dsl.ContainerHost
 import kt.fluxo.core.dsl.StoreScope
 import kt.fluxo.core.factory.FluxoStoreFactory
@@ -318,7 +317,7 @@ public inline fun <State, SE : Any> Container<State, SE>.intent(noinline intent:
  *
  * [reducer] may be evaluated multiple times, if [Store.value] is being concurrently updated.
  *
- * @see MutableStateFlow.update
+ * @see kotlinx.coroutines.flow.update
  * @see MutableStateFlow.compareAndSet
  * @see StoreScope.compareAndSet
  *

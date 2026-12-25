@@ -47,6 +47,11 @@ naming:
     # Reports lambda receivers and nested `it` that read clearly.
     active: false
 
+potential-bugs:
+  MissingSuperCall:
+    # Also reports every implementation of an abstract `@CallSuper` interface member, which has no super to call.
+    active: false
+
 style:
   # A work note is not a defect: it must never fail a build.
   ForbiddenComment:

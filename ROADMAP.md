@@ -7,29 +7,16 @@
   release removes them. It exceeds the monthly Central quota (AGENTS.md #37), as
   fluxo-io 0.2.0 does; releasing both in one month spends one grace period instead of two.
 
-### Blocked until the next fluxo-kmp-conf release
+### After 0.1.0
 
-* [ ] **After the next fluxo-kmp-conf release whose tag contains `.github/actions/published-state`:** delete
-  `actions-up-ignore` from that `uses:` line in `.github/workflows/release.yml` and run `actions-up` to pin the
-  release. Until then the line stays on the verified dev commit SHA: actions-up would swap it for the newest
-  release tag, which lacks the action (v0.23.1 predates it).
-* [ ] **After the fluxo-kmp-conf release that contains `3f428e9` and `367a4b0` (Spotless ordered after `dependencyGuard`, `.swiftpm-locks/` skipped):** delete the `tasksWritingWhereSpotlessReads`
-  lines in the root `build.gradle.kts` and the `--no-daemon` advice in `.editorconfig` and AGENTS.md gotcha #32. Its `dev`
-  already re-reads an edited `.editorconfig`.
-* [ ] **After moving the pin to fluxo-kmp-conf 0.24.0:** delete `licenseRef`, `licenseFiles`, the two archive rules that pack them and
-  `licenseName`/`licenseUrl` from the root `build.gradle.kts`. That release packs LICENSE and NOTICE into every jar, klib and AAR and
-  fills the POM license from LICENSE itself. Before the commit, publish to a scratch repository and read both from the files.
 * [ ] **Move to Kotlin 2.5** (turns the pre-release lane green). In one change:
   * Drop `macosX64`, `tvosX64` and `watchosX64` (2.5.0 rejects an explicit call), their CHANGELOG entry under Removed, and the
     `-Pfluxo.kotlin` narrowing in the root build script.
-  * On 2.5.0 only, suppress `CAN_BE_VAL` with a `KT-90674` comment on `subscriptionCount` and `resent` (`FluxoStore.kt`) and `wasResent`
-    (`ChannelBasedIntentStrategy.kt`): a compiler false positive, gone on 2.5.20-Beta1. Never turn them into vals.
+  * From 2.5.20 on, delete the three `CAN_BE_VAL` suppressions (`rg KT-90674`).
   * Run `apiDump` and `kotlinUpgradeYarnLock`: 2.5 orders class members differently in the `.d.ts` dumps.
   * On 2.5.20-Beta1, WASI needs a fix in fluxo-kmp-conf, which sets the target up: the component step fails for libraries (no `_start`), and
     `wasmWasiNodeTest` finds no tests. Kotlin asks to choose an environment such as `wasmtime()`; untested. Never switch off the no-tests
     failure, which would hide that the tests stopped.
-  * Why it waits: fluxo-kmp-conf 0.23.1 cannot write verification metadata on 2.5 (it asks for an Intel macOS compiler that no longer
-    exists). Its `dev` can.
 
 ### Later
 

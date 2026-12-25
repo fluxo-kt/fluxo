@@ -7,7 +7,6 @@ import kt.fluxo.test.compare.IntentIncrement
 import kt.fluxo.test.compare.consumeCommonBenchmark
 import kt.fluxo.test.compare.launchCommonBenchmark
 import kt.fluxo.test.compare.launchCommonBenchmarkWithStaticIntent
-import money.vivid.elmslie.core.config.ElmslieConfig
 import money.vivid.elmslie.core.store.ElmStore
 import money.vivid.elmslie.core.store.NoOpActor
 import money.vivid.elmslie.core.store.StateReducer
