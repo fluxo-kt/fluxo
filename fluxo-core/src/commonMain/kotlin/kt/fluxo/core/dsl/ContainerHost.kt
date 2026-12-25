@@ -20,7 +20,7 @@ public interface ContainerHost<State, SideEffect : Any> {
      * Use [factory functions][kt.fluxo.core.container] to get a [Container] instance.
      *
      * ```
-     * override val store = scope.container<State, SideEffect>(initialState)
+     * override val container = scope.container<State, SideEffect>(initialState)
      * ```
      */
     @Suppress("NON_EXPORTABLE_TYPE")

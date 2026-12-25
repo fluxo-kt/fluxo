@@ -24,8 +24,8 @@ import kt.fluxo.core.annotation.FluxoDsl
 import kt.fluxo.core.annotation.NotThreadSafe
 import kt.fluxo.core.debug.DEBUG
 import kt.fluxo.core.intent.IntentStrategy
+import kt.fluxo.core.internal.BOOTSTRAPPER_SIDE_JOB
 import kt.fluxo.core.internal.IntentStrategyGuardian
-import kt.fluxo.core.internal.RunningSideJob.Companion.BOOTSTRAPPER_SIDE_JOB
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.internal.InlineOnly

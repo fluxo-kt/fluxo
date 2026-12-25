@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kt.fluxo.common.annotation.ExperimentalFluxoApi
 import kt.fluxo.core.dsl.StoreScope
-import kt.fluxo.core.internal.RunningSideJob.Companion.DEFAULT_REPEAT_ON_SUBSCRIPTION_JOB
+import kt.fluxo.core.internal.DEFAULT_REPEAT_ON_SUBSCRIPTION_JOB
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.js.JsName
@@ -36,6 +36,8 @@ public suspend fun Store<*, *>.closeAndWait() {
 }
 
 /**
+ * Runs [block] as a [side job][StoreScope.sideJob] while the [Store] has subscribers, and again after they come back.
+ * Without subscribers for [stopTimeout] milliseconds, [block] is cancelled.
  *
  * NOTE: `wasRestarted` is `true` in the [block] when the
  * [repeatOnSubscription] called second time with the same [key].

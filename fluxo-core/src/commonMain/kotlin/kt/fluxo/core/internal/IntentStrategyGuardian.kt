@@ -66,24 +66,8 @@ internal class IntentStrategyGuardian(
         }
     }
 
-    fun checkStateAccess() {
-        checkNotClosed()
-        checkNoSideJobs()
-        usedProperly.value = true
-    }
-
-    fun checkStateUpdate() = checkStateAccess()
-
-    /** @TODO Better naming? */
-    fun checkPostSideEffect() {
-        checkNotClosed()
-        checkNoSideJobs()
-        usedProperly.value = true
-    }
-
-    fun checkEmitIntent() = checkPostSideEffect()
-
-    fun checkNoOp() {
+    /** For every call on the scope except `sideJob`. */
+    fun checkScopeUse() {
         checkNotClosed()
         checkNoSideJobs()
         usedProperly.value = true
@@ -105,7 +89,7 @@ internal class IntentStrategyGuardian(
     private fun checkNotClosed() {
         check(!closed.value) {
             val scope = if (isBootstrap) "BootstrapperScope" else "StoreScope"
-            "This $scope has already been closed. Are yoy trying to use it from the sideJob?$info"
+            "This $scope has already been closed. Are you trying to use it from the sideJob?$info"
         }
     }
 
@@ -120,7 +104,7 @@ internal class IntentStrategyGuardian(
         check(usedProperly.value) {
             val handler = if (isBootstrap) "Bootstrapper" else "IntentHandler"
             "$handler behavior was not safe. To ensure you're following the proper model, check that any " +
-                "side job executed in a `sideJob { }` block. Call `noOp()` method method to explicitly mark " +
+                "side job executed in a `sideJob { }` block. Call `noOp()` method to explicitly mark " +
                 "$handler that doesn't do anything with Store.$info"
         }
     }

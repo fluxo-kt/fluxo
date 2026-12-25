@@ -86,7 +86,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
         get() = sideEffectFlowField ?: error("Side effects are disabled for the current store: $name")
 
     private val sideJobScope: CoroutineScope
-    private val sideJobsMap: MutableMap<String, RunningSideJob>?
+    private val sideJobsMap: MutableMap<String, Job>?
     private val sideJobsMutex: Mutex?
 
     private val debugChecks = conf.debugChecks
@@ -99,7 +99,6 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
 
     init {
         // region Prepare coroutine context
-        val debugChecks = conf.debugChecks
         val ctx = conf.coroutineContext + (conf.scope?.coroutineContext ?: EmptyCoroutineContext) + when {
             !debugChecks -> EmptyCoroutineContext
             else -> CoroutineName("$F[$name]")
@@ -281,24 +280,29 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
 
 
     override suspend fun onBootstrap(bootstrapper: Bootstrapper<Intent, State, SideEffect>) {
-        val guardedScope: StoreScope<Intent, State, SideEffect>? = when {
-            !debugChecks -> null
+        val guardedScope = guardedScope(isBootstrap = true, intent = null, handler = bootstrapper)
+        (guardedScope ?: decorator).bootstrapper()
+        guardedScope?.close()
+    }
 
-            else -> GuardedStoreDecorator(
-                guardian = IntentStrategyGuardian(
-                    parallelProcessing = intentStrategy.parallelProcessing,
-                    isBootstrap = true,
-                    intent = null,
-                    handler = bootstrapper,
-                ),
-                store = decorator,
-            )
-        }
-        try {
-            (guardedScope ?: decorator).bootstrapper()
-        } finally {
-            guardedScope?.close()
-        }
+    /**
+     * The [decorator] wrapped with the debug checks, or `null` when they are off.
+     *
+     * Its `close()` checks what the [handler] did, so call it only after a normal completion: for a failed or cancelled
+     * handler that check would replace the real error with its own.
+     */
+    private fun guardedScope(isBootstrap: Boolean, intent: Intent?, handler: Any): StoreScope<Intent, State, SideEffect>? = when {
+        !debugChecks -> null
+
+        else -> GuardedStoreDecorator(
+            guardian = IntentStrategyGuardian(
+                parallelProcessing = intentStrategy.parallelProcessing,
+                isBootstrap = isBootstrap,
+                intent = intent,
+                handler = handler,
+            ),
+            store = decorator,
+        )
     }
 
     // endregion
@@ -336,19 +340,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
             return
         }
 
-        val guardedScope: StoreScope<Intent, State, SideEffect>? = when {
-            !debugChecks -> null
-
-            else -> GuardedStoreDecorator(
-                guardian = IntentStrategyGuardian(
-                    parallelProcessing = intentStrategy.parallelProcessing,
-                    isBootstrap = false,
-                    intent = intent,
-                    handler = intentHandler,
-                ),
-                store = decorator,
-            )
-        }
+        val guardedScope = guardedScope(isBootstrap = false, intent = intent, handler = intentHandler)
         val scope = guardedScope ?: decorator
         with(intentHandler) {
             // ReducerIntentHandler isn't suspendable
@@ -456,19 +448,16 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
         val map = checkNotNull(sideJobsMap) { "Side jobs are disabled for the current store: $name" }
         // Avoid concurrent side jobs queuing with mutex
         checkNotNull(sideJobsMutex).withLock(if (debugChecks) key else null) {
-            val prevSj = map[key]
-
             // Cancel if we have a sideJob already running
-            prevSj?.run {
-                job?.cancel()
-                job = null
-            }
+            val prevJob = map[key]
+            prevJob?.cancel()
 
             // Go through and remove any sideJobs that have completed (either by
-            // cancellation or because they finished on their own)
+            // cancellation or because they finished on their own).
+            // A lazy job that has not started yet is not active either, but it must stay here to be cancelled on restart.
             val iterator = map.values.iterator()
             for (sj in iterator) {
-                if (sj.job?.isActive != true) {
+                if (sj.isCompleted) {
                     iterator.remove()
                 }
             }
@@ -480,7 +469,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
             //
             // Consumers of this sideJob can launch many jobs, and all will be cancelled together when the
             // sideJob restarted, or the store scope cancelled.
-            val wasRestarted = prevSj != null
+            val wasRestarted = prevJob != null
             val coroutineContext = when {
                 !debugChecks -> context
 
@@ -510,7 +499,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
                     }
                 }
             }
-            map[key] = RunningSideJob(job = job)
+            map[key] = job
 
             return job
         }
@@ -545,7 +534,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
         }
     }
 
-    private fun Any?.closeSafely(cause: Throwable? = null, ctx: CoroutineContext? = null) {
+    private fun Any?.closeSafely(cause: Throwable? = null) {
         if (this is Closeable) {
             try {
                 close() // Close if Closeable resource
@@ -553,7 +542,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
                 if (cause != null) {
                     e.addSuppressed(cause)
                 }
-                handleException(ctx ?: coroutineContext, e)
+                handleException(coroutineContext, e)
             }
         }
     }
@@ -573,7 +562,7 @@ internal class FluxoStore<Intent, State, SideEffect : Any>(
 
         // Cancel and clear sideJobs
         sideJobsMap?.run {
-            values.forEach { it.job?.cancel(cancellation) }
+            values.forEach { it.cancel(cancellation) }
             clear()
         }
 

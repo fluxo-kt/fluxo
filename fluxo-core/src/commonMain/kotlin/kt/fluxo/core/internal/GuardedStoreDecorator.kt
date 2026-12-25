@@ -14,33 +14,33 @@ internal class GuardedStoreDecorator<Intent, State, SideEffect : Any>(
 
     override var value: State
         get() {
-            guardian.checkStateAccess()
+            guardian.checkScopeUse()
             return super.value.also(guardian::onStateRead)
         }
         set(value) {
-            guardian.checkStateUpdate()
+            guardian.checkScopeUse()
             guardian.checkNoLostUpdate(current = super.value)
             super.value = value
             guardian.onStateWritten()
         }
 
     override fun compareAndSet(expect: State, update: State): Boolean {
-        guardian.checkStateUpdate()
+        guardian.checkScopeUse()
         return super.compareAndSet(expect, update).also { if (it) guardian.onStateWritten() }
     }
 
     override fun send(intent: Intent): Job {
-        guardian.checkEmitIntent()
+        guardian.checkScopeUse()
         return super.send(intent)
     }
 
     override suspend fun emit(value: Intent) {
-        guardian.checkEmitIntent()
+        guardian.checkScopeUse()
         super.emit(value)
     }
 
     override suspend fun postSideEffect(sideEffect: SideEffect) {
-        guardian.checkPostSideEffect()
+        guardian.checkScopeUse()
         super.postSideEffect(sideEffect)
     }
 
@@ -56,7 +56,7 @@ internal class GuardedStoreDecorator<Intent, State, SideEffect : Any>(
     }
 
     override fun noOp() {
-        guardian.checkNoOp()
+        guardian.checkScopeUse()
     }
 
 

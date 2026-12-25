@@ -25,7 +25,7 @@ public inline val <S, SE : Any> ContainerHost<S, SE>.store: Container<S, SE> get
 
 
 @InlineOnly
-@Deprecated(message = "Please use send instead", replaceWith = ReplaceWith("send(intent)"))
+@Deprecated(message = "Please use emit instead", replaceWith = ReplaceWith("emit(intent)"))
 public suspend inline fun <S, SE : Any> Container<S, SE>.orbit(noinline intent: FluxoIntent<S, SE>): Unit = emit(intent)
 
 @InlineOnly
@@ -34,7 +34,7 @@ public inline fun <I> Store<I, *>.accept(intent: I): Job = send(intent)
 
 
 @InlineOnly
-@Deprecated(message = "Please use intentContext instead", replaceWith = ReplaceWith("intentContext"))
+@Deprecated(message = "Please use coroutineContext instead", replaceWith = ReplaceWith("coroutineContext"))
 public inline var FluxoSettings<*, *, *>.intentDispatcher: CoroutineDispatcher
     get() {
         return coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher

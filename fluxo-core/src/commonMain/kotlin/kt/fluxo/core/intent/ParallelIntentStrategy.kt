@@ -1,26 +1,14 @@
 package kt.fluxo.core.intent
 
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kt.fluxo.core.FluxoSettings
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.jvm.JvmField
 
 /**
- * Strategy with parallel processing of intents.
- * Can provide better responsiveness comparing to [Fifo][FifoIntentStrategy].
- *
- * Use [CoroutineDispatcher.limitedParallelism] on [FluxoSettings.coroutineContext] to limit parallelism to some value.
- *
- * **IMPORTANT:** There is no guarantee that intents will be processed in any particular order!
- *
- * @param start coroutine start option. The default value is [CoroutineStart.DEFAULT].
- *
- * @see FifoIntentStrategy
- * @see LifoIntentStrategy
- * @see ChannelLifoIntentStrategy
+ * @see IntentStrategy.InBox.Parallel
+ * @see IntentStrategy.InBox.Direct
  */
 internal class ParallelIntentStrategy(private val start: CoroutineStart) : IntentStrategy.Factory {
 

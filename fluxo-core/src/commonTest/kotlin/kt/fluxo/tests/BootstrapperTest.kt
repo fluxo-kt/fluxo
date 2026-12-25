@@ -1,6 +1,8 @@
 package kt.fluxo.tests
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.InternalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -19,7 +21,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(InternalCoroutinesApi::class)
@@ -41,6 +45,37 @@ internal class BootstrapperTest : CoroutineScopeAwareTest() {
         assertNotNull(job.getCancellationException(), "Should be cancelled by Guardian")
         assertTrue(isInitialized, "bootstrapper should complete normally")
         assertFalse(store.isActive, "store should be closed")
+    }
+
+    @Test
+    fun b_failure_is_reported_as_is() = runUnitTest {
+        val caught = CompletableDeferred<Throwable>()
+        val store = backgroundScope.container(INIT) {
+            debugChecks = true
+            onError { caught.complete(it) }
+            bootstrapper = { throw UnsupportedOperationException() }
+        }
+        store.start().join()
+        assertIs<UnsupportedOperationException>(caught.await())
+        store.closeAndWait()
+    }
+
+    @Test
+    fun b_closing_the_store_while_it_bootstraps_is_not_an_error() = runUnitTest {
+        val started = CompletableDeferred<Unit>()
+        var error: Throwable? = null
+        val store = backgroundScope.container(INIT) {
+            debugChecks = true
+            onError { error = it }
+            bootstrapper = {
+                started.complete(Unit)
+                awaitCancellation()
+            }
+        }
+        store.start()
+        started.await()
+        store.closeAndWait()
+        assertNull(error)
     }
 
     @Test

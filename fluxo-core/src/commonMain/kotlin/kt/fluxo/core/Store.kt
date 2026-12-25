@@ -34,7 +34,7 @@ import kotlin.jvm.JvmSynthetic
  */
 @ThreadSafe
 @Suppress("OPT_IN_TO_INHERITANCE")
-@SubclassOptInRequired(ExperimentalFluxoApi::class) // TODO: Kotlin API version 1.8
+@SubclassOptInRequired(ExperimentalFluxoApi::class)
 public interface Store<in Intent, out State> :
     StateFlow<State>,
     FlowCollector<Intent>,

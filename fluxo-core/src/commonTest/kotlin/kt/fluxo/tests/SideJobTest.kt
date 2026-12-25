@@ -216,6 +216,20 @@ internal class SideJobTest {
     }
 
     @Test
+    fun sj_lazy_job_is_replaced_by_its_key_before_it_starts() = runUnitTest {
+        val store = backgroundScope.container(0)
+        val lazyJob = CompletableDeferred<Job>()
+        val wasRestarted = CompletableDeferred<Boolean>()
+        store.send { lazyJob.complete(sideJob("key", CoroutineStart.LAZY) { updateState { -1 } }) }.join()
+        store.send { sideJob("other") {} }.join()
+        store.send { sideJob("key") { wasRestarted.complete(it) } }.join()
+
+        assertTrue(wasRestarted.await())
+        assertTrue(lazyJob.await().isCancelled)
+        store.closeAndWait()
+    }
+
+    @Test
     fun sj_stopped_job_never_writes_after_restart_or_close() = runUnitTest {
         for (strategy in IntentStrategyTest.ALL_STRATEGIES) {
             val store = backgroundScope.container(0) { intentStrategy = strategy }

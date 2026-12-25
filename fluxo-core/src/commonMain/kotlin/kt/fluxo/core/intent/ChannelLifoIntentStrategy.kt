@@ -14,29 +14,7 @@ import kt.fluxo.common.annotation.ExperimentalFluxoApi
 import kt.fluxo.core.internal.toCancellationException
 import kotlin.coroutines.EmptyCoroutineContext
 
-/**
- * [Channel]-based implementation for the **Lifo**, `Last-in, first-out` strategy.
- * Optimized for a stream of events (e.g., user actions) in which new ones make previous ones obsolete.
- * Provides more responsiveness than [Fifo][FifoIntentStrategy], but at the cost of possibly losing some intents!
- *
- * **IMPORTANT:** Cancels previous unfinished intent when receives a new one!
- *
- * **IMPORTANT:** There is no guarantee that the intents will not be processed in parallel if [ordered] is `false`!
- *
- * Consider [Parallel][ParallelIntentStrategy] if you need more responsiveness, but without dropping out any intents.
- *
- * Consider simple non-[channel][Channel]-based [Lifo][LifoIntentStrategy]
- * if you don't need [strict order guarantee][ordered].
- *
- * @param ordered if `true`, the strategy will wait for the last intent to complete
- *  after canceling before processing a new one. This makes the strategy strictly ordered,
- *  without any moments of potentially parallel processing. As a consequence,
- *  it will allow the previous intent to block the next one, e.g. with busy-waiting.
- *
- * @see ParallelIntentStrategy
- * @see LifoIntentStrategy
- * @see FifoIntentStrategy
- */
+/** @see IntentStrategy.InBox.ChannelLifo */
 @ExperimentalFluxoApi
 internal class ChannelLifoIntentStrategy(private val ordered: Boolean) : IntentStrategy.Factory {
 
