@@ -221,10 +221,19 @@ jobs:
 
       # Snapshots publish only from `main` (the release line), never from every `dev` push: a snapshot per
       # commit has no consumer, and the Central namespace must have SNAPSHOTs enabled (403 otherwise).
+      # `main` also receives release commits, whose version only release.yml may publish.
+      - name: 'Read whether the version is a snapshot'
+        id: version
+        if: github.ref == 'refs/heads/main' && matrix.os == 'macos-latest'
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+          [[ -n "$version" ]] || { echo '::error::No version key in gradle/libs.versions.toml'; exit 1; }
+          echo "is_snapshot=$([[ "$version" == *-SNAPSHOT ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: 'Check release API and publish SNAPSHOT'
         id: snapshot
         if: matrix.os == 'macos-latest' && matrix.java == '17'
-          && steps.check.outcome == 'success'
+          && steps.check.outcome == 'success' && steps.version.outputs.is_snapshot == 'true'
           && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'fluxo-kt/fluxo'
         env:
           # Vanniktech reads Central Portal credentials from these Gradle-property
