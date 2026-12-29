@@ -30,7 +30,7 @@ kotlinApiVersion = "2.3"
 # Kotlin 2.3 consumers (the kotlinx convention). It must not exceed `kotlin`: the harness rejects that skew.
 # JS/Wasm resolve the compiler's stdlib instead: fluxo-kmp-conf (0.16+) raises their stdlib and kotlin-test to it.
 # toolchain: hold on 2.4.x: Kotlin 2.5 drops three x64 Apple targets, so moving is a consumer-facing step (ROADMAP.md).
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # Raising this past 2.3.x raises the consumer floor, so .github/dependabot.yml ignores its minor and major bumps.
 kotlinCoreLibraries = "2.3.21"
 # https://mvnrepository.com/artifact/org.bouncycastle/bcprov-jdk18on
