@@ -14,9 +14,8 @@
     `-Pfluxo.kotlin` narrowing in the root build script.
   * From 2.5.20 on, delete the three `CAN_BE_VAL` suppressions (`rg KT-90674`).
   * Run `apiDump` and `kotlinUpgradeYarnLock`: 2.5 orders class members differently in the `.d.ts` dumps.
-  * On 2.5.20-Beta1, WASI needs a fix in fluxo-kmp-conf, which sets the target up: the component step fails for libraries (no `_start`), and
-    `wasmWasiNodeTest` finds no tests. Kotlin asks to choose an environment such as `wasmtime()`; untested. Never switch off the no-tests
-    failure, which would hide that the tests stopped.
+  * From 2.5.20-Beta1, fluxo-kmp-conf 0.25.0 runs WASI tests in Wasmtime (`wasmWasiWasmtimeTest`) and builds no WASI executable for a
+    library. Check that this task runs the tests here. Never switch off the no-tests failure, which would hide that the tests stopped.
 
 ### Later
 
